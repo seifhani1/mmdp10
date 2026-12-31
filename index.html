@@ -1022,8 +1022,8 @@ function renderDashboard() {
 
     <div class="quick-grid">
       <button class="quick-card accent" onclick="quickLaunchPreset('mixed')">
-        <strong>Quick Tutor Drill (15 Qs)</strong>
-        <span>Mixed subjects &bull; instant explanations</span>
+        <strong>Quick Mixed Drill (15 Qs)</strong>
+        <span>Mixed subjects &bull; choose Tutor or Exam</span>
       </button>
       <button class="quick-card danger" onclick="quickLaunchPreset('wrong')" ${wrong.length ? "" : "disabled"}>
         <strong>Mistakes Notebook (${wrong.length})</strong>
@@ -1031,7 +1031,7 @@ function renderDashboard() {
       </button>
       <button class="quick-card teal" onclick="quickLaunchPreset('formative')">
         <strong>MMDP10 Formative Sim (67 Qs)</strong>
-        <span>Official exam bank &bull; timed Exam Mode</span>
+        <span>Official exam bank &bull; choose Tutor or Exam</span>
       </button>
       <button class="quick-card purple" onclick="quickLaunchPreset('summaries')">
         <strong>Summaries-Only Drill (20 Qs)</strong>
@@ -1071,7 +1071,7 @@ function renderDashboard() {
             <thead><tr><th>Date</th><th>Mode</th><th>Score</th><th>Result</th><th>Time</th></tr></thead>
             <tbody>${recentRows}</tbody>
           </table>
-        </div>` : `<div class="empty-state">No completed sessions yet. Launch a Quick Tutor Drill or build a custom exam above.</div>`}
+        </div>` : `<div class="empty-state">No completed sessions yet. Launch a Quick Mixed Drill or build a custom exam above.</div>`}
     </div>
 
     <div class="card blueprint">
@@ -1079,6 +1079,97 @@ function renderDashboard() {
       <div><strong>Summative MCQ:</strong> 120 Qs &bull; 3 hrs &bull; Pass: 60% (108/180)</div>
       <div><strong>Anatomy Spotter:</strong> 60 marks &bull; Min: 30%</div>
       <div><strong>SAP:</strong> Clinical Short Answer Paper</div>
+    </div>
+  `;
+}
+
+let pendingLaunch = { title: "", count: 0, questions: null };
+
+function openStartModeModal(title, customQuestions) {
+  if (Array.isArray(customQuestions)) {
+    if (!customQuestions.length) { toast("No matching questions found."); return; }
+    pendingLaunch = { title, count: customQuestions.length, questions: customQuestions };
+  } else {
+    const pool = getFilteredPool();
+    if (!pool.length) { toast("No matching questions found."); return; }
+    builder.count = Math.min(Math.max(1, builder.count), pool.length);
+    pendingLaunch = { title, count: builder.count, questions: null };
+  }
+  renderStartModeModal();
+}
+
+function confirmStartModeModal() {
+  const customQs = pendingLaunch.questions;
+  pendingLaunch = { title: "", count: 0, questions: null };
+  closeModal();
+  if (Array.isArray(customQs)) {
+    activeSession = {
+      mode: builder.mode,
+      timed: builder.mode === "exam" && builder.timed,
+      totalSeconds: Math.max(30, Math.round(customQs.length * (builder.minutesPerQ || 1) * 60)),
+      elapsedSeconds: 0,
+      questions: JSON.parse(JSON.stringify(customQs)),
+      index: 0,
+      answers: {},
+      struck: {},
+      showNav: false,
+      finished: false
+    };
+    startTimer();
+    navigate("arena");
+  } else {
+    startSession();
+  }
+}
+
+function renderStartModeModal() {
+  const root = document.getElementById("modalRoot");
+  if (!root) return;
+  const qCount = pendingLaunch.count;
+  const totalMin = Math.round(qCount * (builder.minutesPerQ || 1) * 10) / 10;
+  root.innerHTML = `
+    <div class="modal-backdrop" onclick="if(event.target===this)closeModal();">
+      <div class="modal">
+        <div class="card-title" style="margin-bottom:4px;">
+          <span>${esc(pendingLaunch.title)}</span>
+          <button class="btn btn-ghost btn-sm" onclick="closeModal()">&times;</button>
+        </div>
+        <p style="margin:0 0 14px;font-size:12.5px;color:var(--text-soft);">
+          ${qCount} question(s) ready &mdash; choose how you want to take this quiz before starting.
+        </p>
+
+        <div class="mode-grid" style="margin-bottom:14px;">
+          <button class="mode-card ${builder.mode === "tutor" ? "active" : ""}" onclick="builder.mode='tutor';renderStartModeModal();">
+            <strong>Tutor Mode</strong>
+            <span>Instant feedback &amp; explanation after each question.</span>
+          </button>
+          <button class="mode-card ${builder.mode === "exam" ? "active" : ""}" onclick="builder.mode='exam';renderStartModeModal();">
+            <strong>Exam Mode</strong>
+            <span>Solve all questions first, then see your final score &amp; explanations.</span>
+          </button>
+        </div>
+
+        ${builder.mode === "exam" ? `
+          <div style="padding:10px 12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);margin-bottom:14px;">
+            <label class="toggle-row" style="padding:2px 0;">
+              <span>Countdown timer (${totalMin} min)</span>
+              <input type="checkbox" ${builder.timed ? "checked" : ""} onchange="builder.timed=this.checked;renderStartModeModal();" />
+            </label>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;margin-top:6px;">
+              <span style="color:var(--text-soft);">Minutes per question:</span>
+              <select class="input" style="width:auto;padding:4px 8px;" onchange="builder.minutesPerQ=Number(this.value);renderStartModeModal();">
+                ${[0.5, 1, 1.5, 2].map(m => `<option value="${m}" ${builder.minutesPerQ === m ? "selected" : ""}>${m} min</option>`).join("")}
+              </select>
+            </div>
+          </div>` : ""}
+
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+          <button class="btn btn-primary" onclick="confirmStartModeModal()">
+            Start ${builder.mode === "exam" ? "Exam" : "Tutor"} (${qCount} Qs)
+          </button>
+        </div>
+      </div>
     </div>
   `;
 }
@@ -1095,10 +1186,9 @@ function quickLaunchSubject(subj, status, group) {
   } else {
     builder.sources = [];
   }
-  const pool = getFilteredPool();
-  if (!pool.length) { toast("No matching questions found."); return; }
-  builder.count = pool.length;
-  startSession();
+  builder.count = 999;
+  const label = status === "Incorrect" ? `${subj} — Fix Mistakes` : group === "Summaries" ? `${subj} — Summary Qs` : `${subj} — Practice`;
+  openStartModeModal(label);
 }
 
 function quickLaunchPreset(preset) {
@@ -1107,25 +1197,23 @@ function quickLaunchPreset(preset) {
   builder.sources = [];
   builder.status = "All";
   builder.shuffleQ = true;
+  let title = "Start Quiz";
   if (preset === "mixed") {
-    builder.types = ["MCQ"]; builder.mode = "tutor"; builder.count = 15;
+    builder.types = ["MCQ"]; builder.mode = "tutor"; builder.count = 15; title = "Quick Mixed Drill";
   } else if (preset === "wrong") {
-    builder.status = "Incorrect"; builder.mode = "tutor"; builder.count = 999;
+    builder.status = "Incorrect"; builder.mode = "tutor"; builder.count = 999; title = "Mistakes Notebook";
   } else if (preset === "flagged") {
-    builder.status = "Flagged"; builder.mode = "tutor"; builder.count = 999;
+    builder.status = "Flagged"; builder.mode = "tutor"; builder.count = 999; title = "Flagged Questions";
   } else if (preset === "formative") {
-    builder.sources = ["Formative MCQ 2026"]; builder.mode = "exam"; builder.timed = true; builder.minutesPerQ = 1; builder.count = 67;
+    builder.sources = ["Formative MCQ 2026"]; builder.mode = "exam"; builder.timed = true; builder.minutesPerQ = 1; builder.count = 67; title = "MMDP10 Formative Sim";
   } else if (preset === "summaries") {
-    builder.sources = getGroupedSources().summaries.map(x => x.source); builder.mode = "tutor"; builder.count = 20;
+    builder.sources = getGroupedSources().summaries.map(x => x.source); builder.mode = "tutor"; builder.count = 20; title = "Summaries-Only Drill";
   } else if (preset === "spotter") {
-    builder.types = ["Spotter"]; builder.mode = "tutor"; builder.count = 999;
+    builder.types = ["Spotter"]; builder.mode = "tutor"; builder.count = 999; title = "Spotter Blitz";
   } else if (preset === "sap") {
-    builder.types = ["SAP"]; builder.mode = "tutor"; builder.count = 999;
+    builder.types = ["SAP"]; builder.mode = "tutor"; builder.count = 999; title = "SAP Clinical Check";
   }
-  const pool = getFilteredPool();
-  if (!pool.length) { toast("No matching questions in this preset."); return; }
-  builder.count = Math.min(builder.count, pool.length);
-  startSession();
+  openStartModeModal(title);
 }
 
 /* ==================== BUILDER ==================== */
@@ -1253,11 +1341,25 @@ function renderBuilder() {
       <button class="btn btn-outline btn-sm" onclick="builder.subjects=[];builder.types=[];builder.sources=[];builder.status='All';render();">Reset All Filters</button>
     </div>
 
+    <div class="card" style="margin-bottom:16px;">
+      <div class="builder-label"><span>1. Choose Quiz Mode</span></div>
+      <div class="mode-grid">
+        <button class="mode-card ${builder.mode === "tutor" ? "active" : ""}" onclick="builder.mode='tutor';render();">
+          <strong>Tutor Mode</strong>
+          <span>Instant feedback after each question: why your choice was wrong &amp; why the right one is correct.</span>
+        </button>
+        <button class="mode-card ${builder.mode === "exam" ? "active" : ""}" onclick="builder.mode='exam';render();">
+          <strong>Exam Mode</strong>
+          <span>Real exam feel: answer all questions first, then get your final score &amp; full explanation review.</span>
+        </button>
+      </div>
+    </div>
+
     <div class="builder-grid">
       <div class="card">
         <div class="builder-section">
           <div class="builder-label">
-            <span>1. Sources — Pick One, Several, or Mix Both</span>
+            <span>2. Sources — Pick One, Several, or Mix Both</span>
             <div class="pill-group" style="gap:5px;">
               <button class="pill ${isAllSrc ? "active" : ""}" style="padding:3px 9px;font-size:11px;" onclick="setSourcePreset('all')">All (${all.length})</button>
               <button class="pill ${isExamsOnly ? "active" : ""}" style="padding:3px 9px;font-size:11px;" onclick="setSourcePreset('exams')">MMDP10 Exams Only (${examTotal})</button>
@@ -1290,7 +1392,7 @@ function renderBuilder() {
 
         <div class="builder-section">
           <div class="builder-label">
-            <span>2. Subjects ${builder.subjects.length ? `(${builder.subjects.length} selected)` : `(All ${subjects.length} included)`}</span>
+            <span>3. Subjects ${builder.subjects.length ? `(${builder.subjects.length} selected)` : `(All ${subjects.length} included)`}</span>
             <button class="btn btn-ghost btn-sm" onclick="builder.subjects=[];render();">Include All</button>
           </div>
           <div class="subj-chip-grid">${subjChips}</div>
@@ -1298,7 +1400,7 @@ function renderBuilder() {
 
         <div class="builder-section">
           <div class="builder-label">
-            <span>3. Question Types (Multi-select)</span>
+            <span>4. Question Types (Multi-select)</span>
             <button class="btn btn-ghost btn-sm" onclick="builder.types=[];render();">All Types</button>
           </div>
           <div class="pill-group">
@@ -1312,7 +1414,7 @@ function renderBuilder() {
         </div>
 
         <div class="builder-section" style="margin-bottom:0;">
-          <div class="builder-label"><span>4. Question Status</span></div>
+          <div class="builder-label"><span>5. Question Status</span></div>
           <div class="pill-group">
             ${statuses.map(st => `<button class="pill ${builder.status === st ? "active" : ""}" onclick="builder.status='${st}';render();">${st}</button>`).join("")}
           </div>
@@ -1320,20 +1422,6 @@ function renderBuilder() {
       </div>
 
       <div class="card">
-        <div class="builder-section">
-          <div class="builder-label"><span>5. Exam Mode</span></div>
-          <div class="mode-grid">
-            <button class="mode-card ${builder.mode === "tutor" ? "active" : ""}" onclick="builder.mode='tutor';render();">
-              <strong>Tutor Mode</strong>
-              <span>Instant feedback after each question: why your choice was wrong &amp; why the right one is correct.</span>
-            </button>
-            <button class="mode-card ${builder.mode === "exam" ? "active" : ""}" onclick="builder.mode='exam';render();">
-              <strong>Exam Mode</strong>
-              <span>Real exam feel: answer all questions first, then get your final score &amp; full explanation review.</span>
-            </button>
-          </div>
-        </div>
-
         <div class="builder-section">
           <div class="builder-label">
             <span>6. Number of Questions</span>
@@ -1355,7 +1443,7 @@ function renderBuilder() {
           </label>
           ${builder.mode === "exam" ? `
             <label class="toggle-row">
-              <span>Countdown timer (${effCount * builder.minutesPerQ} min)</span>
+              <span>Countdown timer (${Math.round(effCount * builder.minutesPerQ * 10) / 10} min)</span>
               <input type="checkbox" ${builder.timed ? "checked" : ""} onchange="builder.timed=this.checked;render();" />
             </label>
             <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12.5px;margin-top:4px;">
@@ -1836,9 +1924,8 @@ function retryWrong() {
     return q.type === "SAP" ? a?.grade === "wrong" : (a !== undefined && !isCorrectChoice(q, a));
   });
   if (!wrongQs.length) return;
-  activeSession = { mode: "tutor", timed: false, totalSeconds: wrongQs.length * 60, elapsedSeconds: 0, questions: JSON.parse(JSON.stringify(wrongQs)), index: 0, answers: {}, struck: {}, showNav: false, finished: false };
-  startTimer();
-  navigate("arena");
+  builder.mode = "tutor";
+  openStartModeModal(`Retry ${wrongQs.length} Wrong Question(s)`, wrongQs);
 }
 
 
@@ -2837,6 +2924,11 @@ function resetProgress() {
 
 /* ==================== KEYBOARD SHORTCUTS ==================== */
 document.addEventListener("keydown", e => {
+  const modalRoot = document.getElementById("modalRoot");
+  if (modalRoot && modalRoot.innerHTML.trim()) {
+    if (e.key === "Escape") closeModal();
+    return;
+  }
   if (currentView !== "arena" || !activeSession) return;
   const tag = (e.target.tagName || "").toLowerCase();
   if (tag === "textarea" || tag === "input" || tag === "select") return;
