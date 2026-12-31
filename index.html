@@ -284,6 +284,18 @@
     border: 1px solid var(--border); border-radius: var(--radius-sm);
     background: var(--surface-2); padding: 11px 12px;
   }
+  .src-master-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 8px 11px; margin-bottom: 9px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); background: var(--surface-2);
+  }
+  .src-master-toggle, .src-group-toggle {
+    display: inline-flex; align-items: center; gap: 7px; cursor: pointer; min-width: 0;
+  }
+  .src-master-toggle input, .src-group-toggle input {
+    accent-color: var(--primary); width: 15px; height: 15px; flex-shrink: 0; cursor: pointer;
+  }
+  .src-master-toggle strong { font-size: 12.5px; color: var(--text); }
   .src-box-head {
     display: flex; align-items: center; justify-content: space-between; gap: 6px;
     padding-bottom: 7px; margin-bottom: 7px; border-bottom: 1px solid var(--border);
@@ -314,10 +326,17 @@
     display: flex; align-items: center; justify-content: space-between; gap: 6px;
     padding: 8px 10px; border-radius: var(--radius-sm);
     border: 1px solid var(--border); background: var(--surface);
-    font-size: 12.5px; font-weight: 600; text-align: left; transition: all 0.14s;
+    font-size: 12.5px; font-weight: 600; text-align: left; cursor: pointer; transition: all 0.14s;
   }
   .subj-chip:hover { border-color: var(--primary); }
   .subj-chip.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+  .subj-chip-left { display: flex; align-items: center; gap: 7px; min-width: 0; }
+  .subj-chip-left span { overflow: hidden; text-overflow: ellipsis; }
+  .subj-chip input[type="checkbox"], .pill-check input[type="checkbox"] {
+    accent-color: var(--primary); width: 14px; height: 14px; flex-shrink: 0; cursor: pointer; margin: 0;
+  }
+  .pill-check { cursor: pointer; user-select: none; }
+  .pill-check.active input[type="checkbox"] { accent-color: #ffffff; }
   .subj-chip-counts { display: flex; align-items: center; gap: 4px; font-size: 10.5px; flex-shrink: 0; }
   .err-dot { color: var(--danger); font-weight: 700; }
 
@@ -346,6 +365,62 @@
 
   .q-card { padding: 24px 26px; }
   .q-stem { font-size: 1.15rem; font-weight: 700; line-height: 1.5; margin: 0 0 18px; letter-spacing: -0.01em; }
+  .q-media {
+    margin: 0 0 18px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: var(--surface-2); overflow: hidden;
+  }
+  .q-media-stage {
+    display: flex; align-items: center; justify-content: center;
+    background: #0b1120; padding: 10px; min-height: 140px; cursor: zoom-in;
+  }
+  .q-media-stage img {
+    max-width: 100%; max-height: 390px; width: auto; height: auto;
+    object-fit: contain; border-radius: 6px; display: block;
+  }
+  .q-media-stage.compact { min-height: 90px; padding: 8px; }
+  .q-media-stage.compact img { max-height: 240px; }
+  .q-media-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    padding: 8px 12px; border-top: 1px solid var(--border); font-size: 12px; color: var(--text-soft);
+  }
+  .q-media-err {
+    padding: 20px; text-align: center; color: #fca5a5; font-size: 12.5px; cursor: default;
+  }
+  .q-media-placeholder {
+    margin: 0 0 18px; padding: 14px 16px; border: 1.5px dashed var(--border-strong);
+    border-radius: var(--radius-sm); background: var(--surface-2);
+    display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  }
+  .q-media-placeholder strong { display: block; font-size: 13px; color: var(--text); }
+  .q-media-placeholder span { display: block; font-size: 11.5px; color: var(--text-soft); margin-top: 2px; }
+  .lightbox-box {
+    max-width: 94vw; max-height: 92vh; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  }
+  .lightbox-box img {
+    max-width: 92vw; max-height: 80vh; object-fit: contain; border-radius: 10px;
+    box-shadow: 0 12px 36px rgba(0,0,0,0.55); background: #000;
+  }
+  .lightbox-cap { color: #f1f5f9; font-size: 13px; text-align: center; max-width: 780px; }
+  .img-mgr-list { display: flex; flex-direction: column; gap: 8px; max-height: 420px; overflow-y: auto; padding-right: 2px; }
+  .img-mgr-row {
+    display: flex; align-items: center; gap: 12px; padding: 8px 10px;
+    border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-2);
+  }
+  .img-mgr-thumb {
+    width: 64px; height: 48px; border-radius: 6px; border: 1px solid var(--border-strong);
+    background: var(--surface); display: grid; place-items: center; overflow: hidden;
+    flex-shrink: 0; font-size: 10px; color: var(--text-soft); font-weight: 700; text-align: center;
+  }
+  .img-mgr-thumb img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
+  .img-mgr-info { min-width: 0; flex: 1; }
+  .img-mgr-info strong { display: block; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .img-mgr-info span { display: block; font-size: 11px; color: var(--text-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .img-mgr-actions { display: flex; gap: 5px; flex-shrink: 0; }
+  .img-preview-box {
+    margin: 10px 0; border: 1px solid var(--border); border-radius: var(--radius-sm);
+    background: #0b1120; padding: 8px; display: flex; align-items: center; justify-content: center; min-height: 110px;
+  }
+  .img-preview-box img { max-width: 100%; max-height: 210px; object-fit: contain; border-radius: 4px; }
   .opt-list { display: flex; flex-direction: column; gap: 9px; }
   .opt-row { display: flex; align-items: stretch; gap: 6px; }
   .opt-btn {
@@ -655,6 +730,7 @@ function defaultState() {
     studiedSummaries: {},
     sessions: [],
     customQuestions: [],
+    questionImages: {},
     theme: defaultTheme(),
     prefs: defaultPrefs(),
     countdowns: defaultCountdowns(),
@@ -699,6 +775,7 @@ function loadProfileData(pid) {
       return Object.assign(base, parsed, {
         theme: Object.assign(defaultTheme(), parsed.theme || {}),
         prefs: Object.assign(defaultPrefs(), parsed.prefs || {}),
+        questionImages: parsed.questionImages && typeof parsed.questionImages === "object" ? parsed.questionImages : {},
         countdowns: Array.isArray(parsed.countdowns) && parsed.countdowns.length ? parsed.countdowns : defaultCountdowns()
       });
     }
@@ -749,8 +826,245 @@ function getActiveProfile() {
 }
 
 function saveState() {
-  try { localStorage.setItem(DATA_PREFIX + activeProfileId, JSON.stringify(state)); } catch (e) {}
+  let ok = true;
+  try {
+    localStorage.setItem(DATA_PREFIX + activeProfileId, JSON.stringify(state));
+  } catch (e) {
+    ok = false;
+    toast("Storage full! Remove an image or use an images/ folder path on GitHub.");
+  }
   updateSidebarStats();
+  return ok;
+}
+
+function findQuestionById(qid) {
+  if (activeSession && Array.isArray(activeSession.questions)) {
+    const found = activeSession.questions.find(q => q.id === qid);
+    if (found) return found;
+  }
+  return getAllQuestions().find(q => q.id === qid) || null;
+}
+
+function getQuestionImage(q) {
+  if (!q) return null;
+  const map = state.questionImages || {};
+  const custom = map[q.id];
+  if (custom && custom.src && String(custom.src).trim()) {
+    return { src: String(custom.src).trim(), caption: custom.caption || "", isCustom: true };
+  }
+  if (q.image && String(q.image).trim()) {
+    return { src: String(q.image).trim(), caption: q.imageCaption || "", isCustom: false };
+  }
+  return null;
+}
+
+function renderQuestionMedia(q, opts) {
+  const compact = !!(opts && opts.compact);
+  const allowEdit = !(opts && opts.allowEdit === false);
+  const img = getQuestionImage(q);
+  if (img) {
+    return `
+      <div class="q-media">
+        <div class="q-media-stage ${compact ? "compact" : ""}" onclick="openImageLightbox('${esc(q.id)}')" title="Click to zoom">
+          <img src="${esc(img.src)}" alt="${esc(img.caption || q.topic || "Question image")}"
+            onerror="this.style.display='none';this.nextElementSibling.classList.remove('hidden');" />
+          <div class="q-media-err hidden">Could not load image (<code>${esc(img.src.length > 70 ? img.src.slice(0, 70) + "…" : img.src)}</code>). Check the file path or attach a new image.</div>
+        </div>
+        <div class="q-media-bar">
+          <span>${img.caption ? esc(img.caption) : "Click image to zoom"}${img.isCustom ? " &bull; saved in this browser" : ""}</span>
+          <div style="display:flex;gap:6px;">
+            <button type="button" class="btn btn-ghost btn-sm" onclick="openImageLightbox('${esc(q.id)}')">Zoom</button>
+            ${allowEdit ? `<button type="button" class="btn btn-outline btn-sm" onclick="openImageModal('${esc(q.id)}')">Change Image</button>` : ""}
+          </div>
+        </div>
+      </div>`;
+  }
+  if (q.type === "Spotter" && !compact && allowEdit) {
+    return `
+      <div class="q-media-placeholder">
+        <div>
+          <strong>No slide image attached yet (<code>${esc(q.id)}</code>)</strong>
+          <span>Attach the real slide screenshot from your PDF or link <code>images/${esc(q.id)}.jpg</code> from GitHub.</span>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="openImageModal('${esc(q.id)}')">Attach Slide Image</button>
+      </div>`;
+  }
+  return "";
+}
+
+function openImageLightbox(qid) {
+  const q = findQuestionById(qid);
+  const img = getQuestionImage(q);
+  if (!img) return;
+  const root = document.getElementById("modalRoot");
+  if (!root) return;
+  root.innerHTML = `
+    <div class="modal-backdrop" style="background:rgba(0,0,0,0.86);" onclick="closeModal()">
+      <div class="lightbox-box" onclick="event.stopPropagation()">
+        <img src="${esc(img.src)}" alt="${esc(img.caption || q.topic || "Slide")}" />
+        ${img.caption ? `<div class="lightbox-cap">${esc(img.caption)}</div>` : ""}
+        <button type="button" class="btn btn-outline btn-sm" style="background:rgba(15,23,42,0.85);color:#fff;border-color:rgba(255,255,255,0.35);" onclick="closeModal()">Close (Esc)</button>
+      </div>
+    </div>
+  `;
+}
+
+let imgDraft = { qid: "", src: "", caption: "" };
+
+function compressImageFile(file, cb) {
+  if (!file || !file.type.startsWith("image/")) { toast("Please select an image file."); return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const rawUrl = reader.result;
+    if (file.type === "image/svg+xml" || rawUrl.length < 140000) {
+      cb(rawUrl);
+      return;
+    }
+    const image = new Image();
+    image.onload = () => {
+      const maxDim = 1100;
+      let w = image.width, h = image.height;
+      if (w > maxDim || h > maxDim) {
+        if (w >= h) { h = Math.round(h * (maxDim / w)); w = maxDim; }
+        else { w = Math.round(w * (maxDim / h)); h = maxDim; }
+      }
+      const canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, w, h);
+      ctx.drawImage(image, 0, 0, w, h);
+      const out = canvas.toDataURL("image/jpeg", 0.82);
+      cb(out.length < rawUrl.length ? out : rawUrl);
+    };
+    image.onerror = () => cb(rawUrl);
+    image.src = rawUrl;
+  };
+  reader.readAsDataURL(file);
+}
+
+function openImageModal(qid) {
+  const q = findQuestionById(qid);
+  if (!q) return;
+  const cur = getQuestionImage(q);
+  imgDraft = { qid, src: cur ? cur.src : "", caption: cur ? cur.caption : "" };
+  renderImageModal();
+}
+
+function renderImageModal() {
+  const q = findQuestionById(imgDraft.qid);
+  if (!q) return;
+  const root = document.getElementById("modalRoot");
+  if (!root) return;
+  const hasCustom = !!(state.questionImages && state.questionImages[q.id]);
+  const isData = imgDraft.src.startsWith("data:");
+  const approxKb = isData ? Math.round((imgDraft.src.length * 3) / 4 / 1024) : 0;
+  root.innerHTML = `
+    <div class="modal-backdrop" onclick="if(event.target===this)closeModal();">
+      <div class="modal">
+        <div class="card-title" style="margin-bottom:4px;">
+          <span>Question Slide Image</span>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal()">&times;</button>
+        </div>
+        <p style="margin:0 0 10px;font-size:12px;color:var(--text-soft);">
+          <strong>${esc(q.id)}</strong> &bull; ${esc(q.subject)} &bull; ${esc(q.topic || q.type)}
+        </p>
+
+        <div class="img-preview-box">
+          ${imgDraft.src
+            ? `<img src="${esc(imgDraft.src)}" alt="Preview" onerror="this.style.display='none';" />`
+            : `<span style="color:#94a3b8;font-size:12px;">No image selected &mdash; upload, paste (Ctrl+V), or enter a path below.</span>`}
+        </div>
+        ${isData ? `<div style="font-size:11px;color:var(--text-soft);margin-bottom:8px;">Compressed image size: ~${approxKb} KB</div>` : ""}
+
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+          <label class="btn btn-outline btn-sm">
+            Upload Image
+            <input type="file" accept="image/*" style="display:none;" onchange="handleImageModalFile(this)" />
+          </label>
+          ${imgDraft.src ? `<button type="button" class="btn btn-danger-outline btn-sm" onclick="imgDraft.src='';renderImageModal();">Clear Preview</button>` : ""}
+        </div>
+
+        <label style="display:block;font-size:11.5px;font-weight:700;color:var(--text-soft);margin-bottom:4px;">Or Image Path / URL (for GitHub/Vercel <code>images/</code> folder)</label>
+        <input class="input" id="imgUrlInput" placeholder="e.g. images/${esc(q.id)}.jpg or https://..." value="${esc(isData ? "" : imgDraft.src)}"
+          oninput="imgDraft.src=this.value.trim();" onchange="renderImageModal();" style="margin-bottom:10px;" />
+
+        <label style="display:block;font-size:11.5px;font-weight:700;color:var(--text-soft);margin-bottom:4px;">Caption (optional — shown under the slide)</label>
+        <input class="input" id="imgCapInput" placeholder="e.g. Avoid putting the answer here!" value="${esc(imgDraft.caption)}"
+          oninput="imgDraft.caption=this.value;" style="margin-bottom:10px;" />
+
+        <p style="margin:0 0 12px;font-size:11px;color:var(--text-soft);line-height:1.45;">
+          Uploaded/pasted images are saved locally in this browser (included in Settings &rarr; Export Backup). To show on all devices automatically via Vercel, put slides inside an <code>images/</code> folder in your GitHub repo and enter <code>images/${esc(q.id)}.jpg</code>.
+        </p>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+          ${hasCustom ? `<button type="button" class="btn btn-danger-outline btn-sm" onclick="removeQuestionImage('${esc(q.id)}')">Remove Saved</button>` : `<span></span>`}
+          <div style="display:flex;gap:8px;">
+            <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+            <button type="button" class="btn btn-primary" onclick="saveQuestionImageModal()">Save Image</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function handleImageModalFile(input) {
+  const f = input.files && input.files[0];
+  if (!f) return;
+  compressImageFile(f, url => { imgDraft.src = url; renderImageModal(); });
+}
+
+function handleImageModalPaste(e) {
+  const items = e.clipboardData && e.clipboardData.items;
+  if (!items) return;
+  for (let i = 0; i < items.length; i++) {
+    if (items[i].type && items[i].type.startsWith("image/")) {
+      const f = items[i].getAsFile();
+      if (f) {
+        e.preventDefault();
+        compressImageFile(f, url => { imgDraft.src = url; toast("Image pasted!"); renderImageModal(); });
+        return;
+      }
+    }
+  }
+}
+
+function saveQuestionImageModal() {
+  const qid = imgDraft.qid;
+  const urlEl = document.getElementById("imgUrlInput");
+  const typed = urlEl ? urlEl.value.trim() : "";
+  const src = (typed || imgDraft.src || "").trim();
+  const caption = (imgDraft.caption || "").trim();
+  state.questionImages = state.questionImages || {};
+  if (!src) {
+    delete state.questionImages[qid];
+    saveState();
+    closeModal();
+    toast("Image cleared.");
+    render();
+    return;
+  }
+  const prev = state.questionImages[qid];
+  state.questionImages[qid] = { src, caption };
+  if (!saveState()) {
+    if (prev) state.questionImages[qid] = prev;
+    else delete state.questionImages[qid];
+    return;
+  }
+  closeModal();
+  toast("Slide image saved!");
+  render();
+}
+
+function removeQuestionImage(qid) {
+  if (state.questionImages && state.questionImages[qid]) {
+    delete state.questionImages[qid];
+    saveState();
+    toast("Saved image removed.");
+  }
+  closeModal();
+  render();
 }
 
 function getAllQuestions() {
@@ -918,7 +1232,7 @@ function navigate(view) {
 function render() {
   const main = document.getElementById("main");
   if (currentView === "dashboard") main.innerHTML = renderDashboard();
-  else if (currentView === "builder") main.innerHTML = renderBuilder();
+  else if (currentView === "builder") { main.innerHTML = renderBuilder(); syncBuilderCheckboxes(); }
   else if (currentView === "arena") main.innerHTML = renderArena();
   else if (currentView === "report") main.innerHTML = renderReport();
   else if (currentView === "summaries") main.innerHTML = renderSummaries();
@@ -982,7 +1296,9 @@ function renderDashboard() {
 
   const examCnt = all.filter(q => q.sourceGroup === "MMDP10 Exams").length;
   const sumCnt = all.filter(q => q.sourceGroup === "Summaries").length;
-  const spotCnt = all.filter(q => q.type === "Spotter").length;
+  const spotQs = all.filter(q => q.type === "Spotter");
+  const spotCnt = spotQs.length;
+  const spotImgCnt = spotQs.filter(q => !!getQuestionImage(q)).length;
   const sapCnt = all.filter(q => q.type === "SAP").length;
 
   return `
@@ -1043,7 +1359,7 @@ function renderDashboard() {
       </button>
       <button class="quick-card accent" onclick="quickLaunchPreset('spotter')">
         <strong>Spotter Blitz (${spotCnt} Qs)</strong>
-        <span>Practical identification drills</span>
+        <span>Practical drills &bull; ${spotImgCnt}/${spotCnt} with images</span>
       </button>
       <button class="quick-card teal" onclick="quickLaunchPreset('sap')">
         <strong>SAP Clinical Check (${sapCnt} Qs)</strong>
@@ -1217,11 +1533,57 @@ function quickLaunchPreset(preset) {
 }
 
 /* ==================== BUILDER ==================== */
+const NONE_SENTINEL = "__NONE__";
+const ALL_QUESTION_TYPES = ["MCQ", "True/False", "Spotter", "SAP"];
+
+function getAllSourceNames(g) {
+  const grp = g || getGroupedSources();
+  return grp.exams.concat(grp.summaries).map(x => x.source);
+}
+
+function getSelectedFrom(stored, allItems) {
+  if (!Array.isArray(stored) || stored.length === 0) return allItems.slice();
+  if (stored[0] === NONE_SENTINEL) return [];
+  return allItems.filter(item => stored.includes(item));
+}
+
+function encodeSelection(list, allItems) {
+  const clean = Array.from(new Set(list)).filter(item => allItems.includes(item));
+  if (clean.length === 0) return [NONE_SENTINEL];
+  if (clean.length === allItems.length) return [];
+  return clean;
+}
+
+function getSelectedSources(allSrcs) {
+  return getSelectedFrom(builder.sources, allSrcs || getAllSourceNames());
+}
+
+function setSelectedSources(list, allSrcs) {
+  builder.sources = encodeSelection(list, allSrcs || getAllSourceNames());
+}
+
+function getSelectedSubjects(allSubjs) {
+  return getSelectedFrom(builder.subjects, allSubjs || getSubjects());
+}
+
+function getSelectedTypes() {
+  return getSelectedFrom(builder.types, ALL_QUESTION_TYPES);
+}
+
 function getFilteredPool() {
   return getAllQuestions().filter(q => {
-    if (builder.subjects.length && !builder.subjects.includes(q.subject)) return false;
-    if (builder.types.length && !builder.types.includes(q.type)) return false;
-    if (builder.sources.length && !builder.sources.includes(q.source || "Custom")) return false;
+    if (builder.subjects.length) {
+      if (builder.subjects[0] === NONE_SENTINEL) return false;
+      if (!builder.subjects.includes(q.subject)) return false;
+    }
+    if (builder.types.length) {
+      if (builder.types[0] === NONE_SENTINEL) return false;
+      if (!builder.types.includes(q.type)) return false;
+    }
+    if (builder.sources.length) {
+      if (builder.sources[0] === NONE_SENTINEL) return false;
+      if (!builder.sources.includes(q.source || "Custom")) return false;
+    }
     const p = state.progress[q.id];
     if (builder.status === "Unanswered" && p) return false;
     if (builder.status === "Incorrect" && (!p || p.status !== "wrong")) return false;
@@ -1233,56 +1595,95 @@ function getFilteredPool() {
 
 function setSourcePreset(which) {
   const g = getGroupedSources();
+  const allSrcs = getAllSourceNames(g);
   if (which === "all") builder.sources = [];
-  else if (which === "exams") builder.sources = g.exams.map(x => x.source);
-  else if (which === "summaries") builder.sources = g.summaries.map(x => x.source);
+  else if (which === "none") builder.sources = [NONE_SENTINEL];
+  else if (which === "exams") setSelectedSources(g.exams.map(x => x.source), allSrcs);
+  else if (which === "summaries") setSelectedSources(g.summaries.map(x => x.source), allSrcs);
+  render();
+}
+
+function toggleAllSources(select) {
+  builder.sources = select ? [] : [NONE_SENTINEL];
   render();
 }
 
 function toggleSourceGroup(which, select) {
   const g = getGroupedSources();
+  const allSrcs = getAllSourceNames(g);
   const target = (which === "exams" ? g.exams : g.summaries).map(x => x.source);
-  const allSrcs = g.exams.concat(g.summaries).map(x => x.source);
-  // If currently empty (= all), materialize list first when unchecking
-  let cur = builder.sources.length === 0 ? allSrcs.slice() : builder.sources.slice();
+  let cur = getSelectedSources(allSrcs);
   if (select) {
     target.forEach(s => { if (!cur.includes(s)) cur.push(s); });
   } else {
     cur = cur.filter(s => !target.includes(s));
   }
-  builder.sources = (cur.length === allSrcs.length || cur.length === 0) ? (select ? [] : ["__none__"]) : cur;
-  if (builder.sources[0] === "__none__") builder.sources = []; // fallback safety
+  setSelectedSources(cur, allSrcs);
   render();
 }
 
 function toggleSource(src) {
-  const g = getGroupedSources();
-  const allSrcs = g.exams.concat(g.summaries).map(x => x.source);
-  if (builder.sources.length === 0) {
-    // Switching from "All" to everything EXCEPT src — or selecting just src?
-    // More intuitive: toggle off src from full list
-    builder.sources = allSrcs.filter(x => x !== src);
-  } else {
-    const i = builder.sources.indexOf(src);
-    if (i >= 0) builder.sources.splice(i, 1);
-    else builder.sources.push(src);
-    if (builder.sources.length === allSrcs.length) builder.sources = [];
-  }
+  const allSrcs = getAllSourceNames();
+  let cur = getSelectedSources(allSrcs);
+  const i = cur.indexOf(src);
+  if (i >= 0) cur.splice(i, 1);
+  else cur.push(src);
+  setSelectedSources(cur, allSrcs);
   render();
 }
 
-function toggleBuilderType(t) {
-  const i = builder.types.indexOf(t);
-  if (i >= 0) builder.types.splice(i, 1);
-  else builder.types.push(t);
+function toggleAllSubjects(select) {
+  builder.subjects = select ? [] : [NONE_SENTINEL];
   render();
 }
 
 function toggleBuilderSubject(s) {
-  const i = builder.subjects.indexOf(s);
-  if (i >= 0) builder.subjects.splice(i, 1);
-  else builder.subjects.push(s);
+  const allSubjs = getSubjects();
+  let cur = getSelectedSubjects(allSubjs);
+  const i = cur.indexOf(s);
+  if (i >= 0) cur.splice(i, 1);
+  else cur.push(s);
+  builder.subjects = encodeSelection(cur, allSubjs);
   render();
+}
+
+function toggleAllTypes(select) {
+  builder.types = select ? [] : [NONE_SENTINEL];
+  render();
+}
+
+function toggleBuilderType(t) {
+  let cur = getSelectedTypes();
+  const i = cur.indexOf(t);
+  if (i >= 0) cur.splice(i, 1);
+  else cur.push(t);
+  builder.types = encodeSelection(cur, ALL_QUESTION_TYPES);
+  render();
+}
+
+function setTriCheckbox(id, selCount, totalCount) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.checked = totalCount > 0 && selCount === totalCount;
+  el.indeterminate = selCount > 0 && selCount < totalCount;
+}
+
+function syncBuilderCheckboxes() {
+  const g = getGroupedSources();
+  const allSrcs = getAllSourceNames(g);
+  const selSrc = getSelectedSources(allSrcs);
+  const examNames = g.exams.map(x => x.source);
+  const sumNames = g.summaries.map(x => x.source);
+  setTriCheckbox("chkAllSources", selSrc.length, allSrcs.length);
+  setTriCheckbox("chkGroupExams", examNames.filter(s => selSrc.includes(s)).length, examNames.length);
+  setTriCheckbox("chkGroupSummaries", sumNames.filter(s => selSrc.includes(s)).length, sumNames.length);
+
+  const allSubjs = getSubjects();
+  const selSubjs = getSelectedSubjects(allSubjs);
+  setTriCheckbox("chkAllSubjects", selSubjs.length, allSubjs.length);
+
+  const selTypes = getSelectedTypes();
+  setTriCheckbox("chkAllTypes", selTypes.length, ALL_QUESTION_TYPES.length);
 }
 
 function renderBuilder() {
@@ -1294,39 +1695,55 @@ function renderBuilder() {
   const effCount = maxC === 0 ? 0 : Math.min(Math.max(1, builder.count), maxC);
   builder.count = effCount || 20;
 
-  const isAllSrc = builder.sources.length === 0;
+  const allSrcNames = getAllSourceNames(g);
+  const selSrcs = getSelectedSources(allSrcNames);
+  const isAllSrc = allSrcNames.length > 0 && selSrcs.length === allSrcNames.length;
+  const isNoneSrc = selSrcs.length === 0;
   const examSrcNames = g.exams.map(x => x.source);
   const sumSrcNames = g.summaries.map(x => x.source);
-  const isExamsOnly = !isAllSrc && builder.sources.length === examSrcNames.length && examSrcNames.every(s => builder.sources.includes(s));
-  const isSumsOnly = !isAllSrc && builder.sources.length === sumSrcNames.length && sumSrcNames.every(s => builder.sources.includes(s));
+  const examSelCount = examSrcNames.filter(s => selSrcs.includes(s)).length;
+  const sumSelCount = sumSrcNames.filter(s => selSrcs.includes(s)).length;
+  const isExamsAll = examSrcNames.length > 0 && examSelCount === examSrcNames.length;
+  const isSumsAll = sumSrcNames.length > 0 && sumSelCount === sumSrcNames.length;
+  const isExamsOnly = !isAllSrc && !isNoneSrc && selSrcs.length === examSrcNames.length && isExamsAll;
+  const isSumsOnly = !isAllSrc && !isNoneSrc && selSrcs.length === sumSrcNames.length && isSumsAll;
 
   const renderSrcCheck = item => {
-    const checked = isAllSrc || builder.sources.includes(item.source);
+    const checked = selSrcs.includes(item.source);
     return `
       <label class="src-check">
         <span class="lbl">
-          <input type="checkbox" ${checked ? "checked" : ""} onchange="toggleSource('${esc(item.source)}')" />
+          <input type="checkbox" ${checked ? "checked" : ""} data-source="${esc(item.source)}" onchange="toggleSource(this.dataset.source)" />
           <span>${esc(item.source)}</span>
         </span>
         <span class="badge badge-neutral">${item.count}</span>
       </label>`;
   };
 
-  const types = ["MCQ", "True/False", "Spotter", "SAP"];
+  const types = ALL_QUESTION_TYPES;
   const statuses = ["All", "Unanswered", "Incorrect", "Flagged", "Answered"];
+  const selSubjs = getSelectedSubjects(subjects);
+  const isAllSubj = subjects.length > 0 && selSubjs.length === subjects.length;
+  const isNoneSubj = selSubjs.length === 0;
+  const selTypes = getSelectedTypes();
+  const isAllType = types.length > 0 && selTypes.length === types.length;
+  const isNoneType = selTypes.length === 0;
 
   const subjChips = subjects.map(s => {
     const qs = all.filter(q => q.subject === s);
     const wrg = qs.filter(q => state.progress[q.id]?.status === "wrong").length;
-    const isExplicit = builder.subjects.includes(s);
+    const checked = selSubjs.includes(s);
     return `
-      <button class="subj-chip ${isExplicit ? "active" : ""}" onclick="toggleBuilderSubject('${esc(s)}')">
-        <span>${esc(s)}</span>
+      <label class="subj-chip ${checked ? "active" : ""}">
+        <span class="subj-chip-left">
+          <input type="checkbox" ${checked ? "checked" : ""} data-subject="${esc(s)}" onchange="toggleBuilderSubject(this.dataset.subject)" />
+          <span>${esc(s)}</span>
+        </span>
         <span class="subj-chip-counts">
           ${wrg ? `<span class="err-dot">${wrg}w</span>` : ""}
           <span class="badge badge-neutral">${qs.length}</span>
         </span>
-      </button>`;
+      </label>`;
   }).join("");
 
   const examTotal = g.exams.reduce((a, b) => a + b.count, 0);
@@ -1360,30 +1777,37 @@ function renderBuilder() {
         <div class="builder-section">
           <div class="builder-label">
             <span>2. Sources — Pick One, Several, or Mix Both</span>
+          </div>
+          <div class="src-master-bar">
+            <label class="src-master-toggle">
+              <input type="checkbox" id="chkAllSources" ${isAllSrc ? "checked" : ""} onchange="toggleAllSources(this.checked)" />
+              <strong>Select All Sources</strong>
+              <span class="badge ${isNoneSrc ? "badge-danger" : "badge-neutral"}">${selSrcs.length}/${allSrcNames.length}</span>
+            </label>
             <div class="pill-group" style="gap:5px;">
-              <button class="pill ${isAllSrc ? "active" : ""}" style="padding:3px 9px;font-size:11px;" onclick="setSourcePreset('all')">All (${all.length})</button>
               <button class="pill ${isExamsOnly ? "active" : ""}" style="padding:3px 9px;font-size:11px;" onclick="setSourcePreset('exams')">MMDP10 Exams Only (${examTotal})</button>
               <button class="pill ${isSumsOnly ? "active" : ""}" style="padding:3px 9px;font-size:11px;" onclick="setSourcePreset('summaries')">Summaries Only (${sumTotal})</button>
+              ${!isNoneSrc ? `<button class="btn btn-ghost btn-sm" style="padding:2px 7px;font-size:11px;" onclick="setSourcePreset('none')">Clear</button>` : ""}
             </div>
           </div>
           <div class="source-groups">
             <div class="src-box">
               <div class="src-box-head">
-                <strong>MMDP10 Exams &amp; Past Papers</strong>
-                <div style="display:flex;gap:4px;">
-                  <button class="btn btn-ghost btn-sm" style="padding:2px 6px;font-size:11px;" onclick="toggleSourceGroup('exams',true)">All</button>
-                  <button class="btn btn-ghost btn-sm" style="padding:2px 6px;font-size:11px;" onclick="toggleSourceGroup('exams',false)">None</button>
-                </div>
+                <label class="src-group-toggle">
+                  <input type="checkbox" id="chkGroupExams" ${isExamsAll ? "checked" : ""} onchange="toggleSourceGroup('exams',this.checked)" />
+                  <strong>MMDP10 Exams &amp; Past Papers</strong>
+                </label>
+                <span class="badge badge-neutral">${examSelCount}/${examSrcNames.length}</span>
               </div>
               <div class="src-check-list">${g.exams.map(renderSrcCheck).join("")}</div>
             </div>
             <div class="src-box">
               <div class="src-box-head">
-                <strong>Summaries Question Banks</strong>
-                <div style="display:flex;gap:4px;">
-                  <button class="btn btn-ghost btn-sm" style="padding:2px 6px;font-size:11px;" onclick="toggleSourceGroup('summaries',true)">All</button>
-                  <button class="btn btn-ghost btn-sm" style="padding:2px 6px;font-size:11px;" onclick="toggleSourceGroup('summaries',false)">None</button>
-                </div>
+                <label class="src-group-toggle">
+                  <input type="checkbox" id="chkGroupSummaries" ${isSumsAll ? "checked" : ""} onchange="toggleSourceGroup('summaries',this.checked)" />
+                  <strong>Summaries Question Banks</strong>
+                </label>
+                <span class="badge badge-neutral">${sumSelCount}/${sumSrcNames.length}</span>
               </div>
               <div class="src-check-list">${g.summaries.map(renderSrcCheck).join("")}</div>
             </div>
@@ -1392,24 +1816,37 @@ function renderBuilder() {
 
         <div class="builder-section">
           <div class="builder-label">
-            <span>3. Subjects ${builder.subjects.length ? `(${builder.subjects.length} selected)` : `(All ${subjects.length} included)`}</span>
-            <button class="btn btn-ghost btn-sm" onclick="builder.subjects=[];render();">Include All</button>
+            <span>3. Subjects</span>
+          </div>
+          <div class="src-master-bar">
+            <label class="src-master-toggle">
+              <input type="checkbox" id="chkAllSubjects" ${isAllSubj ? "checked" : ""} onchange="toggleAllSubjects(this.checked)" />
+              <strong>Select All Subjects</strong>
+              <span class="badge ${isNoneSubj ? "badge-danger" : "badge-neutral"}">${selSubjs.length}/${subjects.length}</span>
+            </label>
+            ${!isNoneSubj ? `<button class="btn btn-ghost btn-sm" style="padding:2px 7px;font-size:11px;" onclick="toggleAllSubjects(false)">Clear</button>` : ""}
           </div>
           <div class="subj-chip-grid">${subjChips}</div>
         </div>
 
         <div class="builder-section">
           <div class="builder-label">
-            <span>4. Question Types (Multi-select)</span>
-            <button class="btn btn-ghost btn-sm" onclick="builder.types=[];render();">All Types</button>
+            <span>4. Question Types</span>
+          </div>
+          <div class="src-master-bar">
+            <label class="src-master-toggle">
+              <input type="checkbox" id="chkAllTypes" ${isAllType ? "checked" : ""} onchange="toggleAllTypes(this.checked)" />
+              <strong>Select All Types</strong>
+              <span class="badge ${isNoneType ? "badge-danger" : "badge-neutral"}">${selTypes.length}/${types.length}</span>
+            </label>
+            ${!isNoneType ? `<button class="btn btn-ghost btn-sm" style="padding:2px 7px;font-size:11px;" onclick="toggleAllTypes(false)">Clear</button>` : ""}
           </div>
           <div class="pill-group">
             ${types.map(t => {
               const cnt = all.filter(q => q.type === t).length;
-              const active = builder.types.includes(t);
-              return `<button class="pill ${active ? "active" : ""}" onclick="toggleBuilderType('${t}')">${t} <span class="cnt">${cnt}</span></button>`;
+              const checked = selTypes.includes(t);
+              return `<label class="pill pill-check ${checked ? "active" : ""}"><input type="checkbox" ${checked ? "checked" : ""} data-qtype="${esc(t)}" onchange="toggleBuilderType(this.dataset.qtype)" />${esc(t)} <span class="cnt">${cnt}</span></label>`;
             }).join("")}
-            ${builder.types.length === 0 ? `<span style="font-size:11.5px;color:var(--text-soft);align-self:center;margin-left:4px;">All types active</span>` : ""}
           </div>
         </div>
 
@@ -1457,7 +1894,7 @@ function renderBuilder() {
         <button id="startBtn" class="btn btn-primary btn-lg" style="width:100%;" onclick="startSession()" ${maxC ? "" : "disabled"}>
           ${maxC ? `Start ${builder.mode === "exam" ? "Exam" : "Tutor"} Session (${effCount} Qs)` : "No Matching Questions"}
         </button>
-        ${!maxC ? `<p style="font-size:12px;color:var(--danger);margin:8px 0 0;text-align:center;">No questions match this exact filter combination.</p>` : ""}
+        ${!maxC ? `<p style="font-size:12px;color:var(--danger);margin:8px 0 0;text-align:center;">${isNoneSrc ? "Select at least one source above to start a quiz." : isNoneSubj ? "Select at least one subject above to start a quiz." : isNoneType ? "Select at least one question type above to start a quiz." : "No questions match this exact filter combination."}</p>` : ""}
 
         <div style="margin-top:14px;padding-top:12px;border-top:1px solid var(--border);font-size:12px;color:var(--text-soft);">
           <strong>Matching breakdown:</strong>
@@ -1665,6 +2102,7 @@ function renderArena() {
       <div class="card q-card">
         <div style="font-size:11px;font-weight:700;color:var(--text-soft);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:6px;">${esc(q.topic || "")} &bull; ${esc(q.sourceGroup || "")}</div>
         <p class="q-stem">${esc(q.question)}</p>
+        ${renderQuestionMedia(q, { compact: false, allowEdit: true })}
         ${bodyHtml}
       </div>
 
@@ -1859,7 +2297,7 @@ function renderReport() {
           </span>
           <span class="badge badge-neutral" style="flex-shrink:0;">${esc(x.q.source)}</span>
         </summary>
-        <div class="review-body">${body}</div>
+        <div class="review-body">${renderQuestionMedia(x.q, { compact: true, allowEdit: false })}${body}</div>
       </details>`;
   }).join("");
 
@@ -2729,7 +3167,8 @@ const AI_PROMPT_TEMPLATE = `Convert the attached MMDP10 dental lecture/quiz into
 Notes:
 - Set "sourceGroup" to either "MMDP10 Exams" (for past/official exams) or "Summaries" (for summary/lecture PDFs).
 - For True/False use "type": "True/False" and 2 options/optionNotes.
-- For SAP short-answer use "type": "SAP", omit options/answer/optionNotes, and include "rubric": ["Point 1", "Point 2", ...].`;
+- For SAP short-answer use "type": "SAP", omit options/answer/optionNotes, and include "rubric": ["Point 1", "Point 2", ...].
+- For Spotter or image-based questions, you may add "image": "images/slide-1.jpg" (or a data:image/... URI) and optional "imageCaption": "Short note".`;
 
 function renderSettings() {
   const t = state.theme || defaultTheme();
@@ -2826,6 +3265,40 @@ function renderSettings() {
         </div>
       </div>
 
+      <div class="card" style="grid-column:1 / -1;">
+        ${(() => {
+          const spots = getAllQuestions().filter(q => q.type === "Spotter");
+          const withImg = spots.filter(q => !!getQuestionImage(q)).length;
+          return `
+            <div class="card-title">
+              <span>Spotter Slide Images Manager</span>
+              <span class="badge ${withImg === spots.length && spots.length ? "badge-success" : "badge-warn"}">${withImg} / ${spots.length} attached</span>
+            </div>
+            <p style="font-size:12.5px;color:var(--text-soft);margin-top:0;">
+              Attach the real microscope/morphology slides from your Drive <code>Spotter</code> folder (<code>spotter revision g. histology.pdf</code>, <code>A morph quiz.pdf</code>, <code>B morph quiz.pdf</code>) to each Spotter question. Click any thumbnail to zoom.
+            </p>
+            <div class="img-mgr-list">
+              ${spots.map(q => {
+                const img = getQuestionImage(q);
+                return `
+                  <div class="img-mgr-row">
+                    <div class="img-mgr-thumb">
+                      ${img ? `<img src="${esc(img.src)}" alt="${esc(q.id)}" onclick="openImageLightbox('${esc(q.id)}')" />` : "No image"}
+                    </div>
+                    <div class="img-mgr-info">
+                      <strong><code>${esc(q.id)}</code> &mdash; ${esc(q.subject)} (${esc(q.topic || "Spotter")})</strong>
+                      <span>${esc(q.question.replace("[Practical Spotter] ", ""))}</span>
+                    </div>
+                    <div class="img-mgr-actions">
+                      <button type="button" class="btn btn-sm ${img ? "btn-outline" : "btn-primary"}" onclick="openImageModal('${esc(q.id)}')">${img ? "Change" : "Attach"}</button>
+                      ${img && img.isCustom ? `<button type="button" class="btn btn-sm btn-danger-outline" onclick="removeQuestionImage('${esc(q.id)}')">Remove</button>` : ""}
+                    </div>
+                  </div>`;
+              }).join("") || `<div class="empty-state">No Spotter questions found.</div>`}
+            </div>`;
+        })()}
+      </div>
+
       <div class="card">
         <div class="card-title"><span>Gemini Prompt Template &amp; Reset</span></div>
         <p style="font-size:12.5px;color:var(--text-soft);margin-top:0;">Attach any new PDF from Drive with this prompt to generate ready-to-import questions:</p>
@@ -2904,6 +3377,7 @@ function restoreBackup(input) {
       state = Object.assign(defaultState(), data, {
         theme: Object.assign(defaultTheme(), data.theme || {}),
         prefs: Object.assign(defaultPrefs(), data.prefs || {}),
+        questionImages: data.questionImages && typeof data.questionImages === "object" ? data.questionImages : {},
         countdowns: Array.isArray(data.countdowns) && data.countdowns.length ? data.countdowns : defaultCountdowns()
       });
       saveState(); applyTheme(); toast("Backup restored into current profile!"); navigate("dashboard");
@@ -2914,11 +3388,12 @@ function restoreBackup(input) {
 function resetProgress() {
   if (!confirm("Reset answered history, flags, studied summaries, and session scores for this profile? (Custom questions and theme stay intact.)")) return;
   const keepCustom = state.customQuestions || [];
+  const keepImages = state.questionImages || {};
   const keepTheme = state.theme;
   const keepPrefs = state.prefs;
   const keepNotes = state.notes || [];
   state = defaultState();
-  state.customQuestions = keepCustom; state.theme = keepTheme; state.prefs = keepPrefs; state.notes = keepNotes;
+  state.customQuestions = keepCustom; state.questionImages = keepImages; state.theme = keepTheme; state.prefs = keepPrefs; state.notes = keepNotes;
   saveState(); toast("Progress reset."); render();
 }
 
@@ -2946,6 +3421,10 @@ document.addEventListener("keydown", e => {
     const pick = idx >= 0 ? idx : num;
     if (pick >= 0 && pick < q.options.length) pickOption(activeSession.index, pick);
   }
+});
+
+document.addEventListener("paste", e => {
+  if (document.getElementById("imgUrlInput")) handleImageModalPaste(e);
 });
 
 /* ==================== INIT ==================== */
