@@ -1,0 +1,1801 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>MMDP10 Dental Hub — مركز مذاكرة طب الأسنان</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F3F6F9;
+  --surface: #FFFFFF;
+  --surface-2: #EEF3F7;
+  --border: #D9E2EC;
+  --text: #102A43;
+  --text-muted: #486581;
+  --primary: #00557F;
+  --primary-dark: #034070;
+  --primary-soft: #E1EFF6;
+  --teal: #004E5A;
+  --teal-soft: #E0F0F2;
+  --slate: #567474;
+  --danger: #8B0000;
+  --danger-soft: #FDECEC;
+  --warn: #9A5B13;
+  --warn-soft: #FEF5E7;
+  --success: #1B6B4A;
+  --success-soft: #E6F4EE;
+  --purple: #6A1B7A;
+  --purple-soft: #F4E8F7;
+  --shadow: 0 2px 8px rgba(3, 64, 112, 0.06);
+  --shadow-lg: 0 10px 30px rgba(3, 64, 112, 0.14);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --sidebar-w: 256px;
+}
+
+[data-theme="dark"] {
+  --bg: #0B131B;
+  --surface: #121E2A;
+  --surface-2: #192838;
+  --border: #25384B;
+  --text: #E6EEF5;
+  --text-muted: #9FB3C8;
+  --primary: #3898C9;
+  --primary-dark: #52B0E0;
+  --primary-soft: rgba(56, 152, 201, 0.16);
+  --teal: #3AA3B0;
+  --teal-soft: rgba(58, 163, 176, 0.16);
+  --slate: #8AA7A7;
+  --danger: #E05A5A;
+  --danger-soft: rgba(224, 90, 90, 0.16);
+  --warn: #E8A849;
+  --warn-soft: rgba(232, 168, 73, 0.16);
+  --success: #4CC38A;
+  --success-soft: rgba(76, 195, 138, 0.16);
+  --purple: #C77DDB;
+  --purple-soft: rgba(199, 125, 219, 0.16);
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+  --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body {
+  font-family: 'Cairo', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  overflow-x: hidden;
+  transition: background 0.2s, color 0.2s;
+}
+.en { font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; direction: ltr; unicode-bidi: isolate; display: inline-block; }
+.ltr-text { direction: ltr; unicode-bidi: plaintext; text-align: left; font-family: 'Inter', 'Cairo', sans-serif; }
+button, input, select, textarea { font-family: inherit; color: inherit; }
+button { cursor: pointer; border: none; background: none; }
+a { color: inherit; text-decoration: none; }
+
+/* Layout */
+.app { display: flex; min-height: 100vh; }
+
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--surface);
+  border-left: 1px solid var(--border);
+  position: fixed;
+  top: 0; right: 0; bottom: 0;
+  display: flex;
+  flex-direction: column;
+  z-index: 100;
+  transition: transform 0.25s ease;
+}
+.brand {
+  padding: 20px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand-icon {
+  width: 40px; height: 40px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--primary-dark), var(--teal));
+  color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.brand h1 { font-size: 16px; font-weight: 800; line-height: 1.2; color: var(--primary-dark); }
+.brand span { font-size: 11px; color: var(--text-muted); font-family: 'Inter', sans-serif; font-weight: 500; }
+
+.nav { padding: 14px 12px; flex: 1; display: flex; flex-direction: column; gap: 4px; overflow-y: auto; }
+.nav-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  font-size: 14px; font-weight: 700;
+  color: var(--text-muted);
+  transition: all 0.15s;
+  width: 100%; text-align: right;
+}
+.nav-item svg { width: 19px; height: 19px; flex-shrink: 0; stroke-width: 2; }
+.nav-item:hover { background: var(--surface-2); color: var(--text); }
+.nav-item.active { background: var(--primary-soft); color: var(--primary); }
+.nav-badge {
+  margin-right: auto;
+  font-size: 11px; font-weight: 700;
+  background: var(--surface-2); color: var(--text-muted);
+  padding: 1px 8px; border-radius: 99px;
+  font-family: 'Inter', sans-serif;
+}
+.nav-item.active .nav-badge { background: var(--primary); color: #fff; }
+
+.sidebar-footer {
+  padding: 14px;
+  border-top: 1px solid var(--border);
+  display: flex; flex-direction: column; gap: 8px;
+}
+.btn-outline {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-sm);
+  font-size: 12.5px; font-weight: 700;
+  background: var(--surface);
+  color: var(--text);
+  transition: all 0.15s;
+}
+.btn-outline:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+.btn-primary {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 9px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13px; font-weight: 700;
+  background: var(--primary);
+  color: #fff;
+  transition: all 0.15s;
+}
+.btn-primary:hover { background: var(--primary-dark); }
+.btn-teal { background: var(--teal); color: #fff; }
+.btn-teal:hover { opacity: 0.92; }
+.btn-danger { background: var(--danger-soft); color: var(--danger); }
+.btn-danger:hover { background: var(--danger); color: #fff; }
+.btn-sm { padding: 5px 10px; font-size: 12px; }
+
+.main {
+  margin-right: var(--sidebar-w);
+  flex: 1;
+  min-width: 0;
+  padding: 24px 28px 60px;
+}
+
+.topbar-mobile {
+  display: none;
+  align-items: center; justify-content: space-between;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 16px;
+  position: sticky; top: 0; z-index: 90;
+}
+.overlay {
+  display: none; position: fixed; inset: 0;
+  background: rgba(0,0,0,0.45); z-index: 95;
+}
+.overlay.show { display: block; }
+
+/* Sections */
+.section { display: none; animation: fadeIn 0.2s ease; }
+.section.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+.page-header {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 14px;
+  margin-bottom: 22px;
+}
+.page-header h2 { font-size: 23px; font-weight: 800; color: var(--primary-dark); line-height: 1.25; }
+.page-header p { font-size: 13.5px; color: var(--text-muted); margin-top: 2px; }
+
+/* Cards & Grids */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+}
+.card-title {
+  font-size: 15px; font-weight: 800; color: var(--text);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  margin-bottom: 14px;
+}
+.card-title span.sub { font-size: 12px; font-weight: 600; color: var(--text-muted); }
+
+.kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-bottom: 20px; }
+.kpi {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow);
+  border-top: 3px solid var(--primary);
+}
+.kpi.teal { border-top-color: var(--teal); }
+.kpi.success { border-top-color: var(--success); }
+.kpi.warn { border-top-color: var(--warn); }
+.kpi-label { font-size: 12.5px; font-weight: 700; color: var(--text-muted); }
+.kpi-val { font-size: 28px; font-weight: 800; color: var(--text); font-family: 'Inter', sans-serif; line-height: 1.2; margin: 4px 0; }
+.kpi-sub { font-size: 11.5px; color: var(--text-muted); }
+
+.grid-2 { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; margin-bottom: 20px; }
+.grid-2-eq { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 20px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+
+/* Progress Bars */
+.prog-row { margin-bottom: 11px; }
+.prog-head { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 700; margin-bottom: 4px; }
+.prog-track { height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
+.prog-fill { height: 100%; background: var(--primary); border-radius: 99px; transition: width 0.3s ease; }
+
+/* Countdown & Habit */
+.countdown-box {
+  background: linear-gradient(135deg, #034070 0%, #004E5A 100%);
+  color: #fff;
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-bottom: 16px;
+}
+.countdown-nums { display: flex; gap: 10px; margin: 12px 0; direction: ltr; }
+.cd-cell {
+  flex: 1; background: rgba(255,255,255,0.12);
+  border-radius: var(--radius-sm); padding: 10px 6px; text-align: center;
+}
+.cd-cell strong { display: block; font-size: 24px; font-family: 'Inter', sans-serif; line-height: 1.1; }
+.cd-cell span { font-size: 11px; opacity: 0.85; }
+.cd-input-row { display: flex; align-items: center; gap: 8px; font-size: 12px; opacity: 0.92; }
+.cd-input-row input {
+  background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.3);
+  color: #fff; border-radius: 6px; padding: 4px 8px; font-size: 12px; font-family: 'Inter', sans-serif;
+}
+
+.habit-days { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 8px; }
+.habit-day {
+  padding: 10px 4px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--surface-2);
+  text-align: center; font-size: 11.5px; font-weight: 700; color: var(--text-muted);
+  transition: all 0.15s;
+}
+.habit-day.done { background: var(--success-soft); border-color: var(--success); color: var(--success); }
+.habit-day .dot {
+  width: 14px; height: 14px; border-radius: 50%;
+  border: 2px solid currentColor; margin: 6px auto 0;
+}
+.habit-day.done .dot { background: var(--success); }
+
+/* Folder strip */
+.folder-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+.folder-card {
+  display: flex; align-items: flex-start; gap: 11px;
+  padding: 13px; border-radius: var(--radius-sm);
+  border: 1px solid var(--border); background: var(--surface-2);
+  transition: all 0.15s;
+}
+.folder-card:hover { border-color: var(--primary); transform: translateY(-1px); background: var(--surface); }
+.folder-card svg { width: 22px; height: 22px; color: var(--primary); flex-shrink: 0; margin-top: 2px; }
+.folder-card h4 { font-size: 13.5px; font-weight: 700; font-family: 'Inter', sans-serif; line-height: 1.25; }
+.folder-card p { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+/* Library Controls */
+.toolbar {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 14px 16px; margin-bottom: 16px; display: flex; flex-direction: column; gap: 12px;
+}
+.toolbar-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.search-wrap { position: relative; flex: 1; min-width: 220px; }
+.search-wrap input {
+  width: 100%; padding: 9px 36px 9px 12px;
+  border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface-2); font-size: 13.5px; outline: none;
+}
+.search-wrap input:focus { border-color: var(--primary); background: var(--surface); }
+.search-wrap svg { position: absolute; right: 11px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--text-muted); }
+
+select.filter-sel {
+  padding: 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface-2); font-size: 13px; font-weight: 600; outline: none;
+}
+select.filter-sel:focus { border-color: var(--primary); }
+
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill {
+  padding: 5px 12px; border-radius: 99px; font-size: 12px; font-weight: 700;
+  border: 1px solid var(--border); background: var(--surface); color: var(--text-muted);
+  transition: all 0.15s;
+}
+.pill:hover { border-color: var(--primary); color: var(--primary); }
+.pill.active { background: var(--primary); border-color: var(--primary); color: #fff; }
+
+.toggle-lbl { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 700; color: var(--text-muted); cursor: pointer; user-select: none; }
+.toggle-lbl input { accent-color: var(--primary); width: 15px; height: 15px; }
+
+/* File Cards */
+.files-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(305px, 1fr)); gap: 14px; }
+.file-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 15px; display: flex; flex-direction: column; gap: 10px;
+  box-shadow: var(--shadow); transition: border-color 0.15s, transform 0.15s;
+  position: relative;
+}
+.file-card:hover { border-color: var(--primary); transform: translateY(-1px); }
+.file-card.is-done { border-right: 4px solid var(--success); }
+.file-card.is-prog { border-right: 4px solid var(--primary); }
+.file-card.is-rev { border-right: 4px solid var(--warn); }
+.file-card.is-dup { opacity: 0.72; border-style: dashed; }
+
+.file-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.file-badges { display: flex; flex-wrap: wrap; gap: 5px; }
+.badge {
+  font-size: 10.5px; font-weight: 700; padding: 2px 7px; border-radius: 5px;
+  font-family: 'Inter', sans-serif; letter-spacing: 0.01em;
+}
+.b-pdf { background: var(--danger-soft); color: var(--danger); }
+.b-pptx { background: var(--warn-soft); color: var(--warn); }
+.b-link { background: var(--primary-soft); color: var(--primary); }
+.b-subj { background: var(--teal-soft); color: var(--teal); }
+.b-ans { background: var(--success-soft); color: var(--success); }
+.b-hy { background: var(--purple-soft); color: var(--purple); }
+.b-dup { background: var(--danger-soft); color: var(--danger); }
+.b-neutral { background: var(--surface-2); color: var(--text-muted); }
+
+.icon-btn {
+  width: 28px; height: 28px; border-radius: 6px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--text-muted); transition: all 0.15s;
+}
+.icon-btn:hover { background: var(--surface-2); color: var(--primary); }
+.icon-btn.pinned { color: var(--warn); background: var(--warn-soft); }
+.icon-btn.has-note { color: var(--primary); background: var(--primary-soft); }
+.icon-btn svg { width: 15px; height: 15px; }
+
+.file-title {
+  font-size: 14px; font-weight: 700; line-height: 1.4;
+  word-break: break-word; color: var(--text);
+}
+.file-meta { font-size: 11.5px; color: var(--text-muted); display: flex; justify-content: space-between; font-family: 'Inter', 'Cairo', sans-serif; }
+.file-actions { display: flex; gap: 6px; align-items: center; margin-top: auto; padding-top: 8px; border-top: 1px solid var(--border); }
+.status-sel {
+  font-size: 11.5px; font-weight: 700; padding: 5px 8px; border-radius: 6px;
+  border: 1px solid var(--border); background: var(--surface-2); outline: none;
+}
+
+/* List View */
+.files-table-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+table.data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+table.data-table th {
+  background: var(--surface-2); color: var(--text-muted); font-weight: 800;
+  text-align: right; padding: 10px 12px; border-bottom: 1px solid var(--border); white-space: nowrap;
+}
+table.data-table td { padding: 10px 12px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+table.data-table tr:last-child td { border-bottom: none; }
+table.data-table tr:hover td { background: var(--surface-2); }
+
+/* Tabs */
+.tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 18px; padding-bottom: 10px; }
+.tab-btn {
+  padding: 8px 16px; border-radius: var(--radius-sm); font-size: 13.5px; font-weight: 700;
+  color: var(--text-muted); background: var(--surface); border: 1px solid var(--border);
+  transition: all 0.15s;
+}
+.tab-btn:hover { color: var(--primary); border-color: var(--primary); }
+.tab-btn.active { background: var(--primary-dark); color: #fff; border-color: var(--primary-dark); }
+.subtab-panel { display: none; }
+.subtab-panel.active { display: block; }
+
+/* Dental Chart */
+.arch-container {
+  direction: ltr;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px 12px;
+  overflow-x: auto;
+}
+.arch-label { text-align: center; font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.08em; margin: 6px 0; font-family: 'Inter', sans-serif; }
+.arch-row { display: flex; justify-content: center; gap: 4px; min-width: 680px; }
+.quad-split { width: 2px; background: var(--primary); margin: 0 6px; border-radius: 2px; }
+.tooth-btn {
+  width: 39px; min-height: 62px;
+  background: var(--surface); border: 1.5px solid var(--border); border-radius: 8px 8px 14px 14px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  font-family: 'Inter', sans-serif; transition: all 0.15s; padding: 4px 2px;
+}
+.arch-lower .tooth-btn { border-radius: 14px 14px 8px 8px; }
+.tooth-btn .t-fdi { font-size: 12px; font-weight: 800; color: var(--primary-dark); }
+.tooth-btn .t-code { font-size: 9.5px; font-weight: 600; color: var(--text-muted); }
+.tooth-btn:hover { border-color: var(--primary); transform: translateY(-2px); box-shadow: var(--shadow); }
+.tooth-btn.selected { background: var(--primary); border-color: var(--primary-dark); color: #fff; }
+.tooth-btn.selected .t-fdi, .tooth-btn.selected .t-code { color: #fff; }
+
+.tooth-detail-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
+.td-box { background: var(--surface-2); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 12px; text-align: center; }
+.td-box small { display: block; font-size: 11px; color: var(--text-muted); font-weight: 700; }
+.td-box strong { display: block; font-size: 20px; font-family: 'Inter', sans-serif; color: var(--primary-dark); margin-top: 2px; }
+
+/* Timer */
+.timer-ring-wrap { position: relative; width: 210px; height: 210px; margin: 16px auto; }
+.timer-ring-wrap svg { transform: rotate(-90deg); width: 210px; height: 210px; }
+.timer-ring-bg { fill: none; stroke: var(--surface-2); stroke-width: 10; }
+.timer-ring-fg { fill: none; stroke: var(--primary); stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 0.35s linear; }
+.timer-display {
+  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-family: 'Inter', sans-serif;
+}
+.timer-display .time { font-size: 40px; font-weight: 800; letter-spacing: 0.02em; color: var(--text); }
+.timer-display .phase { font-size: 12px; font-weight: 700; color: var(--text-muted); font-family: 'Cairo', sans-serif; }
+
+/* Etymology Cards */
+.term-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 13px; }
+.term-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 15px; display: flex; flex-direction: column; gap: 9px;
+}
+.term-head { display: flex; justify-content: space-between; align-items: baseline; }
+.term-word { font-size: 17px; font-weight: 800; color: var(--primary-dark); font-family: 'Inter', sans-serif; }
+.term-origin { font-size: 11px; font-weight: 700; color: var(--slate); font-family: 'Inter', sans-serif; }
+.parts { display: flex; flex-wrap: wrap; gap: 6px; direction: ltr; }
+.part {
+  font-size: 11.5px; font-family: 'Inter', sans-serif; font-weight: 600;
+  padding: 3px 8px; border-radius: 6px; border: 1px solid var(--border);
+}
+.part.pre { background: var(--primary-soft); color: var(--primary-dark); border-color: transparent; }
+.part.root { background: var(--teal-soft); color: var(--teal); border-color: transparent; }
+.part.suf { background: var(--purple-soft); color: var(--purple); border-color: transparent; }
+.term-meaning { font-size: 13px; color: var(--text); border-top: 1px solid var(--border); padding-top: 8px; transition: filter 0.2s; }
+.term-meaning.blurred { filter: blur(6px); cursor: pointer; user-select: none; }
+.term-meaning.blurred.revealed { filter: none; }
+
+/* Flashcard 3D */
+.fc-stage { perspective: 1000px; max-width: 620px; margin: 16px auto; }
+.fc-card {
+  width: 100%; min-height: 240px; position: relative;
+  transform-style: preserve-3d; transition: transform 0.45s cubic-bezier(.2,.8,.2,1);
+  cursor: pointer;
+}
+.fc-card.flipped { transform: rotateY(180deg); }
+.fc-face {
+  position: absolute; inset: 0; backface-visibility: hidden;
+  background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--shadow-lg); padding: 26px;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+}
+.fc-back { transform: rotateY(180deg); background: var(--surface-2); border-color: var(--primary); }
+.fc-subj { position: absolute; top: 14px; right: 16px; font-size: 11px; font-weight: 700; color: var(--teal); background: var(--teal-soft); padding: 2px 9px; border-radius: 99px; font-family: 'Inter', sans-serif; }
+.fc-count { position: absolute; top: 14px; left: 16px; font-size: 11.5px; font-weight: 700; color: var(--text-muted); font-family: 'Inter', sans-serif; }
+.fc-text { font-size: 17px; font-weight: 700; line-height: 1.55; }
+.fc-hint { position: absolute; bottom: 12px; font-size: 11.5px; color: var(--text-muted); }
+.fc-rate { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.rate-btn { padding: 9px 20px; border-radius: var(--radius-sm); font-size: 13px; font-weight: 700; min-width: 90px; }
+.r-again { background: var(--danger-soft); color: var(--danger); }
+.r-hard { background: var(--warn-soft); color: var(--warn); }
+.r-good { background: var(--primary-soft); color: var(--primary); }
+.r-easy { background: var(--success-soft); color: var(--success); }
+
+/* Modal */
+.modal-bg {
+  display: none; position: fixed; inset: 0; background: rgba(11,19,27,0.65);
+  z-index: 200; align-items: center; justify-content: center; padding: 16px;
+}
+.modal-bg.show { display: flex; }
+.modal {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  width: 100%; max-width: 520px; max-height: 90vh; display: flex; flex-direction: column;
+  box-shadow: var(--shadow-lg); overflow: hidden;
+}
+.modal.modal-xl { max-width: 960px; height: 86vh; }
+.modal-head {
+  padding: 14px 18px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+.modal-head h3 { font-size: 15px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.modal-body { padding: 16px 18px; overflow-y: auto; flex: 1; }
+.modal-body.no-pad { padding: 0; overflow: hidden; }
+.modal-body iframe { width: 100%; height: 100%; border: none; background: #1f2933; }
+.modal-foot { padding: 12px 18px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; }
+
+.form-group { margin-bottom: 12px; }
+.form-group label { display: block; font-size: 12.5px; font-weight: 700; margin-bottom: 4px; color: var(--text-muted); }
+.form-group input, .form-group select, .form-group textarea {
+  width: 100%; padding: 9px 11px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+  background: var(--surface-2); font-size: 13.5px; outline: none;
+}
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color: var(--primary); background: var(--surface); }
+
+.empty-state { text-align: center; padding: 48px 16px; color: var(--text-muted); font-size: 14px; }
+.toast {
+  position: fixed; bottom: 20px; left: 20px;
+  background: var(--primary-dark); color: #fff;
+  padding: 10px 18px; border-radius: var(--radius-sm);
+  font-size: 13px; font-weight: 700; box-shadow: var(--shadow-lg);
+  opacity: 0; pointer-events: none; transform: translateY(10px); transition: all 0.25s; z-index: 300;
+}
+.toast.show { opacity: 1; transform: translateY(0); }
+
+/* Responsive */
+@media (max-width: 1024px) {
+  .kpi-grid { grid-template-columns: repeat(2, 1fr); }
+  .grid-2, .grid-2-eq { grid-template-columns: 1fr; }
+}
+@media (max-width: 820px) {
+  .sidebar { transform: translateX(100%); }
+  .sidebar.open { transform: translateX(0); }
+  .main { margin-right: 0; padding: 16px 14px 50px; }
+  .topbar-mobile { display: flex; }
+  .tooth-detail-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<div class="topbar-mobile">
+  <button class="btn-outline btn-sm" onclick="toggleSidebar()" aria-label="Menu">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    القائمة
+  </button>
+  <strong style="font-size:15px;color:var(--primary-dark)">MMDP10 Dental Hub</strong>
+  <button class="btn-outline btn-sm" onclick="toggleTheme()" id="mobThemeBtn">الوضع</button>
+</div>
+<div class="overlay" id="overlay" onclick="toggleSidebar(false)"></div>
+
+<div class="app">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <div class="brand-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3C4.5 3 3 5.2 3 8c0 3 1.4 5.2 2 8 .5 2.4 1.2 5 2.5 5s1.8-2.2 2.5-4.5c.3-1 .9-1.5 2-1.5s1.7.5 2 1.5c.7 2.3 1.2 4.5 2.5 4.5s2-2.6 2.5-5c.6-2.8 2-5 2-8 0-2.8-1.5-5-4-5-1.8 0-3.1.9-5 .9S8.8 3 7 3z"/></svg>
+      </div>
+      <div>
+        <h1>MMDP10 Hub</h1>
+        <span>Mansoura Manchester Dental</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-sec="dashboard" onclick="go('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+        لوحة التحكم
+      </button>
+      <button class="nav-item" data-sec="library" onclick="go('library')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+        مكتبة Starred
+        <span class="nav-badge" id="navFileCount">65</span>
+      </button>
+      <button class="nav-item" data-sec="dental" onclick="go('dental')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9"/><path d="M8 12h8M12 8v8"/></svg>
+        أدوات طب الأسنان
+      </button>
+      <button class="nav-item" data-sec="lab" onclick="go('lab')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+        مختبر التعلم التفاعلي
+      </button>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="btn-outline" onclick="toggleTheme()" id="themeBtn">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+        <span id="themeLabel">الوضع الداكن</span>
+      </button>
+      <div style="display:flex;gap:6px">
+        <button class="btn-outline btn-sm" style="flex:1" onclick="exportBackup()" title="حفظ نسخة احتياطية من تقدمك وملاحظاتك">تصدير</button>
+        <button class="btn-outline btn-sm" style="flex:1" onclick="document.getElementById('importFile').click()" title="استعادة نسخة احتياطية">استيراد</button>
+        <input type="file" id="importFile" accept=".json" style="display:none" onchange="importBackup(event)">
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main">
+
+    <!-- ==================== 1. DASHBOARD ==================== -->
+    <section class="section active" id="sec-dashboard">
+      <div class="page-header">
+        <div>
+          <h2>لوحة التحكم — <span class="en">MMDP10 Level 1</span></h2>
+          <p>تنظيم كامل لكل ملفات <span class="en">Starred</span> في Google Drive مع متابعة التقدم وأدوات المذاكرة اليومية.</p>
+        </div>
+        <button class="btn-primary" onclick="go('library')">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          تصفح الملفات
+        </button>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">إجمالي الملفات الفريدة</div>
+          <div class="kpi-val" id="kpiTotal">65</div>
+          <div class="kpi-sub">من أصل 70 ملف (5 مكررة في SAP)</div>
+        </div>
+        <div class="kpi success">
+          <div class="kpi-label">الملفات المكتملة</div>
+          <div class="kpi-val" id="kpiDone">0</div>
+          <div class="kpi-sub" id="kpiPct">0% من إجمالي المكتبة</div>
+        </div>
+        <div class="kpi teal">
+          <div class="kpi-label">قيد المذاكرة / مراجعة</div>
+          <div class="kpi-val" id="kpiActive">0</div>
+          <div class="kpi-sub">ملفات مفتوحة حالياً</div>
+        </div>
+        <div class="kpi warn">
+          <div class="kpi-label">الملفات المثبتة</div>
+          <div class="kpi-val" id="kpiPinned">0</div>
+          <div class="kpi-sub">للوصول السريع قبل الامتحان</div>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>التقدم حسب المجلد</span>
+            <span class="sub">يُحسب تلقائياً عند تغيير حالة الملف</span>
+          </div>
+          <div id="folderProgress"></div>
+          <div class="card-title" style="margin-top:20px">
+            <span>التقدم حسب المادة (المحددة)</span>
+          </div>
+          <div id="subjectProgress"></div>
+        </div>
+
+        <div>
+          <div class="countdown-box">
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <strong style="font-size:15px">العد التنازلي للامتحان القادم</strong>
+              <span class="en" style="font-size:11px;opacity:0.8">Formative / Mid-Year</span>
+            </div>
+            <div class="countdown-nums">
+              <div class="cd-cell"><strong id="cdD">00</strong><span>Days</span></div>
+              <div class="cd-cell"><strong id="cdH">00</strong><span>Hours</span></div>
+              <div class="cd-cell"><strong id="cdM">00</strong><span>Min</span></div>
+              <div class="cd-cell"><strong id="cdS">00</strong><span>Sec</span></div>
+            </div>
+            <div class="cd-input-row">
+              <label for="examDateInput">تاريخ الامتحان:</label>
+              <input type="date" id="examDateInput" onchange="saveExamDate()">
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:16px">
+            <div class="card-title">
+              <span>متابعة الاستمرارية</span>
+              <span class="en sub">Never Miss Twice</span>
+            </div>
+            <p style="font-size:12px;color:var(--text-muted);margin-bottom:6px">اضغط على اليوم بعد إنهاء جلسة مذاكرة واحدة على الأقل (أو مراجعة Anki).</p>
+            <div class="habit-days" id="habitDays"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-title">
+              <span>الملفات المثبتة والأخيرة</span>
+              <button class="btn-outline btn-sm" onclick="go('library')">عرض الكل</button>
+            </div>
+            <div id="pinnedQuickList" style="display:flex;flex-direction:column;gap:7px"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>المجلدات الأصلية في Google Drive (Starred)</span>
+          <span class="sub">روابط مباشرة</span>
+        </div>
+        <div class="folder-grid" id="foldersGrid"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. LIBRARY ==================== -->
+    <section class="section" id="sec-library">
+      <div class="page-header">
+        <div>
+          <h2>مكتبة ملفات <span class="en">Starred</span></h2>
+          <p>ابحث، فلتر بالمادة أو النوع، افتح معاينة مباشرة، سجّل ملاحظاتك، أو أخفِ الملفات المكررة.</p>
+        </div>
+        <button class="btn-primary" onclick="openAddFileModal()">+ إضافة ملف / رابط</button>
+      </div>
+
+      <div class="toolbar">
+        <div class="toolbar-row">
+          <div class="search-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="searchInput" placeholder="ابحث باسم الملف، المادة، أو كلمة مثل MCQ / Spotter..." oninput="renderLibrary()">
+          </div>
+          <select class="filter-sel" id="subjFilter" onchange="renderLibrary()"></select>
+          <select class="filter-sel" id="statusFilter" onchange="renderLibrary()">
+            <option value="all">كل الحالات</option>
+            <option value="todo">لم أبدأ</option>
+            <option value="progress">قيد المذاكرة</option>
+            <option value="review">تحتاج مراجعة</option>
+            <option value="done">مكتمل</option>
+            <option value="pinned">مثبتة فقط</option>
+            <option value="answered">محلولة (Answered)</option>
+          </select>
+          <button class="btn-outline btn-sm" id="viewModeBtn" onclick="toggleViewMode()">عرض جدول</button>
+        </div>
+        <div class="toolbar-row" style="justify-content:space-between">
+          <div class="pills" id="folderPills"></div>
+          <label class="toggle-lbl">
+            <input type="checkbox" id="hideDupChk" checked onchange="renderLibrary()">
+            إخفاء النسخ المكررة (5 في SAP)
+          </label>
+        </div>
+      </div>
+
+      <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:10px;font-weight:700" id="libCount"></div>
+      <div id="libraryContainer"></div>
+    </section>
+
+    <!-- ==================== 3. DENTAL HUB ==================== -->
+    <section class="section" id="sec-dental">
+      <div class="page-header">
+        <div>
+          <h2>أدوات ومرجع طب الأسنان</h2>
+          <p>مخطط أسنان تفاعلي لتحويل أنظمة الترقيم، ومراجع سريعة مركزة لمواد السنة الأولى.</p>
+        </div>
+      </div>
+
+      <div class="tabs" id="dentalTabs">
+        <button class="tab-btn active" onclick="switchSub('dental','chart',this)">مخطط الأسنان (FDI / Universal / Palmer)</button>
+        <button class="tab-btn" onclick="switchSub('dental','tissues',this)">أنسجة السن و <span class="en">Periodontium</span></button>
+        <button class="tab-btn" onclick="switchSub('dental','surfaces',this)">الأسطح والاتجاهات</button>
+        <button class="tab-btn" onclick="switchSub('dental','nerves',this)"><span class="en">Cranial Nerves</span> (Dental)</button>
+      </div>
+
+      <!-- Dental Chart -->
+      <div class="subtab-panel active" id="dental-chart">
+        <div class="card">
+          <div class="toolbar-row" style="justify-content:space-between;margin-bottom:14px">
+            <div class="pills">
+              <button class="pill active" id="dentPermBtn" onclick="setDentition('permanent')">Permanent (32)</button>
+              <button class="pill" id="dentDecBtn" onclick="setDentition('deciduous')">Deciduous (20)</button>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <input type="text" id="toothSearch" placeholder="اكتب رقم FDI أو Universal (مثلاً 16 أو 3 أو A)" style="padding:7px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);font-size:12.5px;width:270px" oninput="findToothByCode(this.value)">
+            </div>
+          </div>
+
+          <div class="arch-container">
+            <div class="arch-label">Maxillary Arch — Right (Patient) &nbsp;|&nbsp; Left (Patient)</div>
+            <div class="arch-row arch-upper" id="upperArch"></div>
+            <div style="height:12px"></div>
+            <div class="arch-row arch-lower" id="lowerArch"></div>
+            <div class="arch-label">Mandibular Arch — Right (Patient) &nbsp;|&nbsp; Left (Patient)</div>
+          </div>
+
+          <div id="toothDetails" style="margin-top:16px"></div>
+        </div>
+      </div>
+
+      <!-- Dental Tissues -->
+      <div class="subtab-panel" id="dental-tissues">
+        <div class="card">
+          <div class="card-title"><span>مقارنة سريعة: أنسجة السن والأنسجة الداعمة</span><span class="en sub">Ref: Ten Cate's Oral Histology</span></div>
+          <div class="files-table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Tissue</th>
+                  <th>Origin</th>
+                  <th>Formative Cell</th>
+                  <th>Inorganic %</th>
+                  <th>Vascular / Nerve</th>
+                  <th>Key High-Yield Note</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="en"><strong>Enamel</strong></td><td class="en">Ectoderm</td><td class="en">Ameloblasts</td><td class="en">~96%</td><td>لا أوعية / لا أعصاب</td><td>أصلب نسيج في الجسم؛ لا يتجدد لأن الـ Ameloblasts تموت بعد البزوغ.</td></tr>
+                <tr><td class="en"><strong>Dentin</strong></td><td class="en">Ectomesenchyme</td><td class="en">Odontoblasts</td><td class="en">~70%</td><td>لا أوعية / حساس</td><td>يحتوي على <span class="en">Dentinal tubules</span>؛ يتجدد (Secondary & Tertiary dentin).</td></tr>
+                <tr><td class="en"><strong>Cementum</strong></td><td class="en">Ectomesenchyme</td><td class="en">Cementoblasts</td><td class="en">~45–50%</td><td>لا أوعية / لا أعصاب</td><td>يغطي الجذر وتنغرس فيه <span class="en">Sharpey's fibers</span> لتثبيت السن بالـ PDL.</td></tr>
+                <tr><td class="en"><strong>Dental Pulp</strong></td><td class="en">Ectomesenchyme (Dental papilla)</td><td class="en">Fibroblasts / Odontoblasts</td><td class="en">Soft tissue</td><td>غني بالأوعية والأعصاب</td><td>وظائفه: تكوينية، تغذوية، حسية، ودفاعية. يمر عبر <span class="en">Apical foramen</span>.</td></tr>
+                <tr><td class="en"><strong>PDL</strong></td><td class="en">Ectomesenchyme (Dental follicle)</td><td class="en">Fibroblasts</td><td class="en">Soft tissue</td><td>غني جداً بالأوعية</td><td>عرضه ~0.15–0.38 mm (أضيق نقطة عند الـ Fulcrum)؛ مسؤول عن الـ Proprioception.</td></tr>
+                <tr><td class="en"><strong>Alveolar Bone</strong></td><td class="en">Ectomesenchyme</td><td class="en">Osteoblasts</td><td class="en">~65%</td><td>غني بالأوعية والأعصاب</td><td>نسيج معتمد على وجود السن (<span class="en">Tooth-dependent</span>) ويحدث له Resorption بعد الخلع.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Surfaces & Directions -->
+      <div class="subtab-panel" id="dental-surfaces">
+        <div class="card">
+          <div class="card-title"><span>مصطلحات الأسطح والاتجاهات السنية</span><span class="en sub">Ref: Wheeler's Dental Anatomy</span></div>
+          <div class="files-table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Term</th><th>English Definition</th><th>التوضيح بالعربية</th></tr></thead>
+              <tbody>
+                <tr><td class="en"><strong>Mesial</strong></td><td class="ltr-text">Surface facing toward the dental midline.</td><td>السطح المواجه لخط المنتصف بين الثنايا (Midline).</td></tr>
+                <tr><td class="en"><strong>Distal</strong></td><td class="ltr-text">Surface facing away from the dental midline.</td><td>السطح البعيد عن خط المنتصف (باتجاه الخلف).</td></tr>
+                <tr><td class="en"><strong>Labial</strong></td><td class="ltr-text">Facial surface of anterior teeth facing the lips.</td><td>السطح الخارجي للأسنان الأمامية المواجه للشفاه.</td></tr>
+                <tr><td class="en"><strong>Buccal</strong></td><td class="ltr-text">Facial surface of posterior teeth facing the cheeks.</td><td>السطح الخارجي للأسنان الخلفية المواجه للخد.</td></tr>
+                <tr><td class="en"><strong>Lingual</strong></td><td class="ltr-text">Surface facing toward the tongue (especially mandibular).</td><td>السطح الداخلي المواجه للسان.</td></tr>
+                <tr><td class="en"><strong>Palatal</strong></td><td class="ltr-text">Lingual surface of maxillary teeth facing the palate.</td><td>السطح الداخلي للأسنان العلوية المواجه لسقف الحلق.</td></tr>
+                <tr><td class="en"><strong>Incisal</strong></td><td class="ltr-text">Biting/cutting edge of anterior teeth.</td><td>الحافة القاطعة للأسنان الأمامية.</td></tr>
+                <tr><td class="en"><strong>Occlusal</strong></td><td class="ltr-text">Chewing surface of posterior teeth.</td><td>سطح المضغ للأسنان الخلفية (الضواحك والأضراس).</td></tr>
+                <tr><td class="en"><strong>Cervical</strong></td><td class="ltr-text">Toward the neck of the tooth (CEJ).</td><td>باتجاه عنق السن عند التقاء المينا بالملاط (<span class="en">CEJ</span>).</td></tr>
+                <tr><td class="en"><strong>Apical</strong></td><td class="ltr-text">Toward the apex (tip) of the root.</td><td>باتجاه قمة الجذر.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cranial Nerves -->
+      <div class="subtab-panel" id="dental-nerves">
+        <div class="card">
+          <div class="card-title"><span>الأعصاب القحفية الأهم لطب الأسنان</span><span class="en sub">High-Yield Head & Neck</span></div>
+          <div class="files-table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Nerve</th><th>Type</th><th>Exit from Skull</th><th>Oral / Dental Relevance</th></tr></thead>
+              <tbody>
+                <tr><td class="en"><strong>CN V — Trigeminal</strong></td><td class="en">Mixed</td><td class="ltr-text">V1: Superior orbital fissure<br>V2: Foramen rotundum<br>V3: Foramen ovale</td><td>الإحساس العام للوجه والأسنان والفكين + التغذية الحركية لعضلات المضغ (<span class="en">V3</span>) + إحساس عام لأمام ثلثي اللسان (<span class="en">Lingual n.</span>).</td></tr>
+                <tr><td class="en"><strong>CN VII — Facial</strong></td><td class="en">Mixed</td><td class="ltr-text">Internal acoustic meatus → Stylomastoid foramen</td><td>عضلات تعبيرات الوجه + التذوق لأمام ثلثي اللسان (<span class="en">Chorda tympani</span>) + إفراز <span class="en">Submandibular & Sublingual glands</span>.</td></tr>
+                <tr><td class="en"><strong>CN IX — Glossopharyngeal</strong></td><td class="en">Mixed</td><td class="ltr-text">Jugular foramen</td><td>الإحساس العام والتذوق للثلث الخلفي من اللسان + إفراز الـ <span class="en">Parotid gland</span> + الذراع الحسي لـ <span class="en">Gag reflex</span>.</td></tr>
+                <tr><td class="en"><strong>CN X — Vagus</strong></td><td class="en">Mixed</td><td class="ltr-text">Jugular foramen</td><td>معظم عضلات البلعوم و<span class="en">Soft palate</span> (عدا Tensor veli palatini) + الذراع الحركي لـ <span class="en">Gag reflex</span>.</td></tr>
+                <tr><td class="en"><strong>CN XII — Hypoglossal</strong></td><td class="en">Motor</td><td class="ltr-text">Hypoglossal canal</td><td>التغذية الحركية لجميع عضلات اللسان (عدا <span class="en">Palatoglossus</span> التي يغذيها Vagus).</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. LEARNING LAB ==================== -->
+    <section class="section" id="sec-lab">
+      <div class="page-header">
+        <div>
+          <h2>مختبر التعلم التفاعلي</h2>
+          <p>أدوات عملية مبنية على الاسترجاع النشط (<span class="en">Active Recall</span>) ومحاكاة امتحانات الـ <span class="en">Spotter</span> وتفكيك المصطلحات.</p>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button class="tab-btn active" onclick="switchSub('lab','timers',this)">مؤقت المذاكرة و <span class="en">Spotter</span></button>
+        <button class="tab-btn" onclick="switchSub('lab','terms',this)">تفكيك المصطلحات الطبية</button>
+        <button class="tab-btn" onclick="switchSub('lab','cards',this)">بطاقات <span class="en">Flashcards</span> + تصدير <span class="en">Anki</span></button>
+        <button class="tab-btn" onclick="switchSub('lab','blurt',this)">مساحة الاسترجاع الحر (<span class="en">Blurting</span>)</button>
+      </div>
+
+      <!-- Timers -->
+      <div class="subtab-panel active" id="lab-timers">
+        <div class="grid-2-eq">
+          <!-- Pomodoro -->
+          <div class="card" style="text-align:center">
+            <div class="card-title"><span>مؤقت التركيز (<span class="en">Pomodoro</span>)</span><span class="sub" id="pomoSessions">الجلسات اليوم: 0</span></div>
+            <div class="pills" style="justify-content:center">
+              <button class="pill active" onclick="setPomo(25,5,this)">25 / 5</button>
+              <button class="pill" onclick="setPomo(50,10,this)">50 / 10</button>
+              <button class="pill" onclick="setPomo(40,8,this)">40 / 8</button>
+              <button class="pill" onclick="setPomo(15,3,this)">15 / 3</button>
+            </div>
+            <div class="timer-ring-wrap">
+              <svg viewBox="0 0 210 210">
+                <circle class="timer-ring-bg" cx="105" cy="105" r="94"/>
+                <circle class="timer-ring-fg" id="pomoRing" cx="105" cy="105" r="94" stroke-dasharray="590.6" stroke-dashoffset="0"/>
+              </svg>
+              <div class="timer-display">
+                <span class="time" id="pomoTime">25:00</span>
+                <span class="phase" id="pomoPhase">جلسة تركيز</span>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:center;gap:10px">
+              <button class="btn-primary" id="pomoStartBtn" onclick="togglePomo()">ابدأ</button>
+              <button class="btn-outline" onclick="resetPomo()">إعادة ضبط</button>
+            </div>
+          </div>
+
+          <!-- Spotter Simulator -->
+          <div class="card" style="text-align:center">
+            <div class="card-title"><span>محاكي امتحان <span class="en">Spotter</span></span><span class="en sub" id="spotStationLbl">Station 1 / 10</span></div>
+            <div style="display:flex;justify-content:center;gap:8px;flex-wrap:wrap">
+              <select class="filter-sel" id="spotSecSel" onchange="resetSpotter()">
+                <option value="45">45 ثانية / محطة</option>
+                <option value="60" selected>60 ثانية / محطة</option>
+                <option value="90">90 ثانية / محطة</option>
+                <option value="120">120 ثانية / محطة</option>
+              </select>
+              <select class="filter-sel" id="spotCountSel" onchange="resetSpotter()">
+                <option value="5">5 محطات</option>
+                <option value="10" selected>10 محطات</option>
+                <option value="15">15 محطة</option>
+                <option value="20">20 محطة</option>
+              </select>
+            </div>
+            <div class="timer-ring-wrap">
+              <svg viewBox="0 0 210 210">
+                <circle class="timer-ring-bg" cx="105" cy="105" r="94"/>
+                <circle class="timer-ring-fg" id="spotRing" style="stroke:var(--teal)" cx="105" cy="105" r="94" stroke-dasharray="590.6" stroke-dashoffset="0"/>
+              </svg>
+              <div class="timer-display">
+                <span class="time" id="spotTime">01:00</span>
+                <span class="phase" id="spotPhase">جاهز للبدء</span>
+              </div>
+            </div>
+            <div style="display:flex;justify-content:center;gap:10px;margin-bottom:12px">
+              <button class="btn-primary btn-teal" id="spotStartBtn" onclick="toggleSpotter()">ابدأ المحاكاة</button>
+              <button class="btn-outline" onclick="nextSpotStation()">المحطة التالية</button>
+              <button class="btn-outline" onclick="resetSpotter()">إعادة</button>
+            </div>
+            <input type="text" id="spotAnswerInput" placeholder="اكتب إجابتك السريعة للمحطة الحالية هنا..." style="width:100%;padding:8px 10px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);font-size:13px">
+            <div id="spotLog" style="text-align:right;margin-top:10px;max-height:110px;overflow-y:auto;font-size:12px;color:var(--text-muted)"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Terminology Breakdown -->
+      <div class="subtab-panel" id="lab-terms">
+        <div class="toolbar">
+          <div class="toolbar-row" style="justify-content:space-between">
+            <div class="search-wrap">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="termSearch" placeholder="ابحث عن مصطلح أو جزء (مثلاً: -itis, odonto, peri)..." oninput="renderTerms()">
+            </div>
+            <label class="toggle-lbl">
+              <input type="checkbox" id="hideMeaningChk" onchange="renderTerms()">
+              وضع الاختبار (إخفاء المعاني)
+            </label>
+          </div>
+          <div style="display:flex;gap:10px;font-size:11.5px;flex-wrap:wrap">
+            <span class="part pre">Prefix (بادئة)</span>
+            <span class="part root">Root (جذر)</span>
+            <span class="part suf">Suffix (لاحقة)</span>
+          </div>
+        </div>
+        <div class="term-grid" id="termsGrid"></div>
+      </div>
+
+      <!-- Flashcards -->
+      <div class="subtab-panel" id="lab-cards">
+        <div class="card">
+          <div class="toolbar-row" style="justify-content:space-between">
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <select class="filter-sel" id="fcDeckSel" onchange="filterFlashcards()"></select>
+              <button class="btn-outline btn-sm" onclick="shuffleFlashcards()">خلط البطاقات</button>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn-outline btn-sm" onclick="openAddCardModal()">+ بطاقة جديدة</button>
+              <button class="btn-primary btn-sm" onclick="exportAnkiTSV()">تصدير إلى Anki (.tsv)</button>
+            </div>
+          </div>
+
+          <div class="fc-stage">
+            <div class="fc-card" id="fcCard" onclick="flipCard()">
+              <div class="fc-face fc-front">
+                <span class="fc-subj" id="fcSubj">Subject</span>
+                <span class="fc-count" id="fcCount">1 / 1</span>
+                <div class="fc-text ltr-text" style="text-align:center" id="fcFront">...</div>
+                <span class="fc-hint">اضغط على البطاقة لإظهار الإجابة</span>
+              </div>
+              <div class="fc-face fc-back">
+                <span class="fc-subj" id="fcSubjBack">Answer</span>
+                <span class="fc-count" id="fcCountBack">1 / 1</span>
+                <div class="fc-text" id="fcBack" style="font-size:15.5px">...</div>
+                <span class="fc-hint">قيّم مدى تذكرك بالأسفل</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="fc-rate" id="fcRateBtns">
+            <button class="rate-btn r-again" onclick="rateCard('again')">Again</button>
+            <button class="rate-btn r-hard" onclick="rateCard('hard')">Hard</button>
+            <button class="rate-btn r-good" onclick="rateCard('good')">Good</button>
+            <button class="rate-btn r-easy" onclick="rateCard('easy')">Easy</button>
+          </div>
+          <p style="text-align:center;font-size:12px;color:var(--text-muted);margin-top:12px" id="fcStats"></p>
+        </div>
+      </div>
+
+      <!-- Blurting Pad -->
+      <div class="subtab-panel" id="lab-blurt">
+        <div class="card">
+          <div class="card-title">
+            <span>مساحة الاسترجاع الحر (<span class="en">Blurting Method</span>)</span>
+            <span class="sub" id="blurtTimerLbl">05:00</span>
+          </div>
+          <p style="font-size:13px;color:var(--text-muted);margin-bottom:12px">اقفل المحاضرة، شغّل المؤقت، واكتب كل ما تتذكره عن الموضوع بدون توقف. بعدها افتح الـ PDF وقارن ما نسيته.</p>
+          <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+            <input type="text" id="blurtTopic" placeholder="عنوان المحاضرة أو الموضوع..." style="flex:1;min-width:200px;padding:8px 11px;border:1px solid var(--border);border-radius:6px;background:var(--surface-2);font-size:13.5px">
+            <button class="btn-primary btn-sm" id="blurtBtn" onclick="toggleBlurtTimer()">ابدأ 5 دقائق</button>
+            <button class="btn-outline btn-sm" onclick="copyBlurt()">نسخ النص</button>
+            <button class="btn-outline btn-sm" onclick="clearBlurt()">مسح</button>
+          </div>
+          <textarea id="blurtArea" rows="10" placeholder="اكتب كل ما تتذكره هنا..." style="width:100%;padding:12px;border:1px solid var(--border);border-radius:var(--radius-sm);background:var(--surface-2);font-size:14px;line-height:1.7;resize:vertical" oninput="localStorage.setItem('mmdp_blurt',this.value)"></textarea>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<!-- Preview Modal -->
+<div class="modal-bg" id="previewModal" onclick="if(event.target===this)closeModal('previewModal')">
+  <div class="modal modal-xl">
+    <div class="modal-head">
+      <h3 class="ltr-text" id="previewTitle">Preview</h3>
+      <div style="display:flex;gap:8px">
+        <a class="btn-primary btn-sm" id="previewExtLink" href="#" target="_blank" rel="noopener">فتح في Drive</a>
+        <button class="btn-outline btn-sm" onclick="closeModal('previewModal')">إغلاق</button>
+      </div>
+    </div>
+    <div class="modal-body no-pad">
+      <iframe id="previewFrame" src="about:blank" allow="autoplay"></iframe>
+    </div>
+  </div>
+</div>
+
+<!-- Note Modal -->
+<div class="modal-bg" id="noteModal" onclick="if(event.target===this)closeModal('noteModal')">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>ملاحظات الملف</h3>
+      <button class="btn-outline btn-sm" onclick="closeModal('noteModal')">إغلاق</button>
+    </div>
+    <div class="modal-body">
+      <p class="ltr-text" id="noteFileTitle" style="font-size:13px;font-weight:700;color:var(--primary);margin-bottom:10px"></p>
+      <div class="form-group">
+        <label>ملاحظاتك الشخصية (تُحفظ تلقائياً في المتصفح):</label>
+        <textarea id="noteTextarea" rows="6" placeholder="مثلاً: توقفت عند صفحة 14، ركّز على سؤال 22..."></textarea>
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-primary" onclick="saveNote()">حفظ الملاحظة</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Custom File Modal -->
+<div class="modal-bg" id="addFileModal" onclick="if(event.target===this)closeModal('addFileModal')">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>إضافة ملف أو رابط خارجي</h3>
+      <button class="btn-outline btn-sm" onclick="closeModal('addFileModal')">إغلاق</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label>اسم الملف / الرابط</label><input type="text" id="afTitle" placeholder="مثلاً: Updated Anatomy Summary"></div>
+      <div class="form-group"><label>الرابط (URL)</label><input type="url" id="afUrl" placeholder="https://drive.google.com/..."></div>
+      <div class="form-group">
+        <label>المجلد / التصنيف</label>
+        <select id="afFolder">
+          <option>Summaries</option><option>MCQ</option><option>SAP (Essay)</option>
+          <option>Spotter</option><option>Quizzes 26/27</option><option>MMDP10 Guides</option><option>Custom</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>المادة</label>
+        <input type="text" id="afSubj" placeholder="مثلاً: Oral Histology" value="General">
+      </div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-primary" onclick="addCustomFile()">إضافة</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add Flashcard Modal -->
+<div class="modal-bg" id="addCardModal" onclick="if(event.target===this)closeModal('addCardModal')">
+  <div class="modal">
+    <div class="modal-head">
+      <h3>إضافة بطاقة Flashcard جديدة</h3>
+      <button class="btn-outline btn-sm" onclick="closeModal('addCardModal')">إغلاق</button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group"><label>المادة</label><input type="text" id="acSubj" value="Oral Histology"></div>
+      <div class="form-group"><label>الوجه الأمامي (السؤال)</label><textarea id="acFront" rows="3"></textarea></div>
+      <div class="form-group"><label>الوجه الخلفي (الإجابة)</label><textarea id="acBack" rows="3"></textarea></div>
+    </div>
+    <div class="modal-foot">
+      <button class="btn-primary" onclick="addFlashcard()">حفظ البطاقة</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const FOLDERS = [{"name": "Summaries", "url": "https://drive.google.com/drive/folders/1cShxyooYhrm5mSjk-HZ3QO_lUGsSY8yO", "desc": "ملخصات المواد (16 ملف)", "tag": "Starred"}, {"name": "MMDP10 - level 1", "url": "https://drive.google.com/drive/folders/1_i1u2HeNFm-Tos7wn2Z-VY2PhkFIWlQs", "desc": "المجلد الرئيسي للمستوى الأول", "tag": "Starred"}, {"name": "Semester 1", "url": "https://drive.google.com/drive/folders/1kLGH7bMWAoPhch7QjqHP2DSeBb0r8BG7", "desc": "ملفات الترم الأول", "tag": "Inside MMDP10"}, {"name": "MCQ", "url": "https://drive.google.com/drive/folders/1eDNPOxQ6rUH-7gpWFD_z5V5fkgRfWRS3", "desc": "بنوك أسئلة اختيار من متعدد (29 ملف)", "tag": "Formative"}, {"name": "SAP (Essay)", "url": "https://drive.google.com/drive/folders/1VGwL679_d6CSI43j-dwIp4_xpCnLGFDL", "desc": "أسئلة مقالية وإجاباتها (10 ملفات)", "tag": "Formative"}, {"name": "Spotter", "url": "https://drive.google.com/drive/folders/1N-wS2atU8QVUcXuSNHKrIoTVEifo6VRA", "desc": "مراجعات العملي والـ Spotter (9 ملفات)", "tag": "Formative"}, {"name": "Quizzes 26/27", "url": "https://drive.google.com/drive/folders/14btnQO0c4GPjXyMc4G84sFPjnHzWY4P3", "desc": "إجابات الكويزات (ملفان)", "tag": "Semester 1"}];
+const BASE_FILES = [{"id": "1uZ8lEjdbFif3Cb7gH8dOD4Q1-ojPQ3uw", "title": "Anatomy Revision Guide (1).pdf", "folder": "Summaries", "subject": "Anatomy", "ext": "PDF", "size": "489 KB", "modified": "2026-12-28", "badges": ["Summary"], "viewUrl": "https://drive.google.com/file/d/1uZ8lEjdbFif3Cb7gH8dOD4Q1-ojPQ3uw/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1uZ8lEjdbFif3Cb7gH8dOD4Q1-ojPQ3uw/preview", "duplicate": false}, {"id": "1C2MLgfITDr3m4kBAQGtnL1j_XiOU75Mx", "title": "Dental Morphology Comprehensive Study Guide & MCQs.pdf", "folder": "Summaries", "subject": "Dental Morphology", "ext": "PDF", "size": "403 KB", "modified": "2026-12-28", "badges": ["Summary", "MCQ"], "viewUrl": "https://drive.google.com/file/d/1C2MLgfITDr3m4kBAQGtnL1j_XiOU75Mx/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1C2MLgfITDr3m4kBAQGtnL1j_XiOU75Mx/preview", "duplicate": false}, {"id": "1fnnz_CXUbROw_rqKo0eVOq1dupHSi1Ly", "title": "Dental Morphology MCQ Questions.pdf", "folder": "Summaries", "subject": "Dental Morphology", "ext": "PDF", "size": "3.0 MB", "modified": "2026-12-28", "badges": ["MCQ"], "viewUrl": "https://drive.google.com/file/d/1fnnz_CXUbROw_rqKo0eVOq1dupHSi1Ly/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1fnnz_CXUbROw_rqKo0eVOq1dupHSi1Ly/preview", "duplicate": false}, {"id": "1vMvBDBLP5XJyXt3jjMTCCkD7He1KRG8-", "title": "Dental Material.pdf", "folder": "Summaries", "subject": "Dental Materials", "ext": "PDF", "size": "399 KB", "modified": "2026-12-28", "badges": ["Summary"], "viewUrl": "https://drive.google.com/file/d/1vMvBDBLP5XJyXt3jjMTCCkD7He1KRG8-/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1vMvBDBLP5XJyXt3jjMTCCkD7He1KRG8-/preview", "duplicate": false}, {"id": "1jIm0cEuHHXbLirqRVaXKuAX99iHY9-Ye", "title": "General Histology.pdf", "folder": "Summaries", "subject": "General Histology", "ext": "PDF", "size": "551 KB", "modified": "2026-12-28", "badges": ["Summary"], "viewUrl": "https://drive.google.com/file/d/1jIm0cEuHHXbLirqRVaXKuAX99iHY9-Ye/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1jIm0cEuHHXbLirqRVaXKuAX99iHY9-Ye/preview", "duplicate": false}, {"id": "1XfoQJYNmn4OgEQ0WV3mBvxXh8vMd7OzB", "title": "Oral Histology.pdf", "folder": "Summaries", "subject": "Oral Histology", "ext": "PDF", "size": "493 KB", "modified": "2026-12-28", "badges": ["Summary"], "viewUrl": "https://drive.google.com/file/d/1XfoQJYNmn4OgEQ0WV3mBvxXh8vMd7OzB/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1XfoQJYNmn4OgEQ0WV3mBvxXh8vMd7OzB/preview", "duplicate": false}, {"id": "1ChkRk2uRP86xorfo1MUZIaR-ifFK3wC0", "title": "Oral Histology MCQ Questions.pdf", "folder": "Summaries", "subject": "Oral Histology", "ext": "PDF", "size": "3.9 MB", "modified": "2026-12-28", "badges": ["MCQ"], "viewUrl": "https://drive.google.com/file/d/1ChkRk2uRP86xorfo1MUZIaR-ifFK3wC0/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1ChkRk2uRP86xorfo1MUZIaR-ifFK3wC0/preview", "duplicate": false}, {"id": "1DJZVbTe33LCzbrIfq3ZYkTq1myXgwq3B", "title": "Oral medicine.pdf", "folder": "Summaries", "subject": "Oral Medicine", "ext": "PDF", "size": "462 KB", "modified": "2026-12-28", "badges": ["Summary"], "viewUrl": "https://drive.google.com/file/d/1DJZVbTe33LCzbrIfq3ZYkTq1myXgwq3B/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1DJZVbTe33LCzbrIfq3ZYkTq1myXgwq3B/preview", "duplicate": false}, {"id": "1FuMfCBzBxZKpr54Y73BVxqJ01a8W3_T3", "title": "Pharmacology.pdf", "folder": "Summaries", "subject": "Pharmacology", "ext": "PDF", "size": "733 KB", "modified": "2026-12-28", "badges": ["Summary"], "viewUrl": "https://drive.google.com/file/d/1FuMfCBzBxZKpr54Y73BVxqJ01a8W3_T3/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1FuMfCBzBxZKpr54Y73BVxqJ01a8W3_T3/preview", "duplicate": false}, {"id": "1PwacYVn1P6Ws5kYPWBDmwelinq8lOqkX", "title": "Pathology.pdf", "folder": "Summaries", "subject": "Pathology", "ext": "PDF", "size": "382 KB", "modified": "2026-12-28", "badges": ["Summary"], "viewUrl": "https://drive.google.com/file/d/1PwacYVn1P6Ws5kYPWBDmwelinq8lOqkX/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1PwacYVn1P6Ws5kYPWBDmwelinq8lOqkX/preview", "duplicate": false}, {"id": "1HRH9atiBSsa-KV65IBEjnv9n2mHIS8x0", "title": "Physiology.pdf", "folder": "Summaries", "subject": "Physiology", "ext": "PDF", "size": "482 KB", "modified": "2026-12-28", "badges": ["Summary"], "viewUrl": "https://drive.google.com/file/d/1HRH9atiBSsa-KV65IBEjnv9n2mHIS8x0/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1HRH9atiBSsa-KV65IBEjnv9n2mHIS8x0/preview", "duplicate": false}, {"id": "1zAyqovrx35qLF8rQEkOaqUxtP6XdZdVD", "title": "Microbiology.pdf", "folder": "Summaries", "subject": "Microbiology", "ext": "PDF", "size": "564 KB", "modified": "2026-12-28", "badges": ["Summary"], "viewUrl": "https://drive.google.com/file/d/1zAyqovrx35qLF8rQEkOaqUxtP6XdZdVD/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1zAyqovrx35qLF8rQEkOaqUxtP6XdZdVD/preview", "duplicate": false}, {"id": "1mdhoWZnGRoT6FIow-RAFZHPeOGcZ0OYi", "title": "Genetics.pdf", "folder": "Summaries", "subject": "Genetics", "ext": "PDF", "size": "466 KB", "modified": "2026-12-28", "badges": ["Summary"], "viewUrl": "https://drive.google.com/file/d/1mdhoWZnGRoT6FIow-RAFZHPeOGcZ0OYi/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1mdhoWZnGRoT6FIow-RAFZHPeOGcZ0OYi/preview", "duplicate": false}, {"id": "1JcuwZcrkR59UUV4qK2YGpEdSlDvg_JIO", "title": "Public health.pdf", "folder": "Summaries", "subject": "Public Health", "ext": "PDF", "size": "382 KB", "modified": "2026-12-28", "badges": ["Summary"], "viewUrl": "https://drive.google.com/file/d/1JcuwZcrkR59UUV4qK2YGpEdSlDvg_JIO/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1JcuwZcrkR59UUV4qK2YGpEdSlDvg_JIO/preview", "duplicate": false}, {"id": "1uOZJ_hdntgb0dgBfo_QgEm45plms3I9c", "title": "Phonetics.pdf", "folder": "Summaries", "subject": "Phonetics", "ext": "PDF", "size": "351 KB", "modified": "2026-12-28", "badges": ["Summary"], "viewUrl": "https://drive.google.com/file/d/1uOZJ_hdntgb0dgBfo_QgEm45plms3I9c/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1uOZJ_hdntgb0dgBfo_QgEm45plms3I9c/preview", "duplicate": false}, {"id": "1h7a0T_gffwT9MwUz9Z_4XTjiIggDTIXa", "title": "ملف ام سميحة لتجنب الفضيحة.pdf", "folder": "Summaries", "subject": "General", "ext": "PDF", "size": "496 KB", "modified": "2026-12-30", "badges": ["Summary"], "viewUrl": "https://drive.google.com/file/d/1h7a0T_gffwT9MwUz9Z_4XTjiIggDTIXa/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1h7a0T_gffwT9MwUz9Z_4XTjiIggDTIXa/preview", "duplicate": false}, {"id": "1YEZHaKYBu0N7tFPIfxpWGRI40ciVquZI", "title": "Student guide 26-27.pdf", "folder": "MMDP10 Guides", "subject": "General", "ext": "PDF", "size": "633 KB", "modified": "2026-11-12", "badges": ["Guide"], "viewUrl": "https://drive.google.com/file/d/1YEZHaKYBu0N7tFPIfxpWGRI40ciVquZI/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1YEZHaKYBu0N7tFPIfxpWGRI40ciVquZI/preview", "duplicate": false}, {"id": "1cHdI83JYEX_nqWM8LV1-Mo9AQa250Pbg", "title": "BBDS Year 1 Casebook 23-24(1).pdf", "folder": "MMDP10 Guides", "subject": "General", "ext": "PDF", "size": "433 KB", "modified": "2026-11-14", "badges": ["Casebook"], "viewUrl": "https://drive.google.com/file/d/1cHdI83JYEX_nqWM8LV1-Mo9AQa250Pbg/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1cHdI83JYEX_nqWM8LV1-Mo9AQa250Pbg/preview", "duplicate": false}, {"id": "1CRM-gjSCbpGzqZZwfSzWIEDdivisw3lF", "title": "2017_18FOR_PRINTING_BDSBSc_Yr_1_Clinical_Skills_Workbook_29_7_16.pdf", "folder": "MMDP10 Guides", "subject": "Clinical Skills", "ext": "PDF", "size": "2.8 MB", "modified": "2026-11-14", "badges": ["Workbook"], "viewUrl": "https://drive.google.com/file/d/1CRM-gjSCbpGzqZZwfSzWIEDdivisw3lF/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1CRM-gjSCbpGzqZZwfSzWIEDdivisw3lF/preview", "duplicate": false}, {"id": "1za2ypkpYdNz9qsW6eAolhUAraBa_3uwi", "title": "2016 Year1 BScBDS Clinical Skills Manual (2).pdf", "folder": "MMDP10 Guides", "subject": "Clinical Skills", "ext": "PDF", "size": "1.9 MB", "modified": "2026-11-14", "badges": ["Manual"], "viewUrl": "https://drive.google.com/file/d/1za2ypkpYdNz9qsW6eAolhUAraBa_3uwi/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1za2ypkpYdNz9qsW6eAolhUAraBa_3uwi/preview", "duplicate": false}, {"id": "13WXo3CQnBCZC6KxmRL0m0aHPFZIe8vTc", "title": "Quiz 0-1 Answer sheet-1.pdf", "folder": "Quizzes 26/27", "subject": "General", "ext": "PDF", "size": "450 KB", "modified": "2026-11-21", "badges": ["Answered"], "viewUrl": "https://drive.google.com/file/d/13WXo3CQnBCZC6KxmRL0m0aHPFZIe8vTc/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/13WXo3CQnBCZC6KxmRL0m0aHPFZIe8vTc/preview", "duplicate": false}, {"id": "1AF01TMKCn-M4CAqpYTzu2qtdClr_V7oo", "title": "Quiz on Cases (2-3) - answer sheet.pdf", "folder": "Quizzes 26/27", "subject": "General", "ext": "PDF", "size": "753 KB", "modified": "2026-12-12", "badges": ["Answered"], "viewUrl": "https://drive.google.com/file/d/1AF01TMKCn-M4CAqpYTzu2qtdClr_V7oo/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1AF01TMKCn-M4CAqpYTzu2qtdClr_V7oo/preview", "duplicate": false}, {"id": "1hvVtjRRWUUdm0LzyO9QL_2ngcY2We6cn", "title": "Formative mcq 2026 (answered).pdf", "folder": "MCQ", "subject": "General", "ext": "PDF", "size": "19.3 MB", "modified": "2026-12-17", "badges": ["Answered", "High-Yield"], "viewUrl": "https://drive.google.com/file/d/1hvVtjRRWUUdm0LzyO9QL_2ngcY2We6cn/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1hvVtjRRWUUdm0LzyO9QL_2ngcY2We6cn/preview", "duplicate": false}, {"id": "1cuJvVxHfKG_jwyOSFVCibCCGTLZPTlJV", "title": "Formative mcq 2026.pdf", "folder": "MCQ", "subject": "General", "ext": "PDF", "size": "223 KB", "modified": "2026-12-17", "badges": ["High-Yield"], "viewUrl": "https://drive.google.com/file/d/1cuJvVxHfKG_jwyOSFVCibCCGTLZPTlJV/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1cuJvVxHfKG_jwyOSFVCibCCGTLZPTlJV/preview", "duplicate": false}, {"id": "1zVTy2yApkSTMGQqX43zCUbRCALSvQFzO", "title": "Formative mcq 2026 (1).pdf", "folder": "MCQ", "subject": "General", "ext": "PDF", "size": "265 KB", "modified": "2026-12-19", "badges": ["Check Version"], "viewUrl": "https://drive.google.com/file/d/1zVTy2yApkSTMGQqX43zCUbRCALSvQFzO/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1zVTy2yApkSTMGQqX43zCUbRCALSvQFzO/preview", "duplicate": false}, {"id": "1diVjXHgcrVxX6N-ShYpm8C8XQMxczY1m", "title": "important notes anatomy mcq exam.pdf", "folder": "MCQ", "subject": "Anatomy", "ext": "PDF", "size": "108 KB", "modified": "2026-11-13", "badges": ["High-Yield"], "viewUrl": "https://drive.google.com/file/d/1diVjXHgcrVxX6N-ShYpm8C8XQMxczY1m/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1diVjXHgcrVxX6N-ShYpm8C8XQMxczY1m/preview", "duplicate": false}, {"id": "1XpuycI72wxSxQegIVC5e1mRPVVpMVOdN", "title": "Anatomy_Semester_One.pdf", "folder": "MCQ", "subject": "Anatomy", "ext": "PDF", "size": "4 KB", "modified": "2026-11-13", "badges": [], "viewUrl": "https://drive.google.com/file/d/1XpuycI72wxSxQegIVC5e1mRPVVpMVOdN/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1XpuycI72wxSxQegIVC5e1mRPVVpMVOdN/preview", "duplicate": false}, {"id": "1UlD9pRDO5NoSnM85s_Ky6L1vUF9rk7WS", "title": "Pharmacology revision - MMDP9.pdf", "folder": "MCQ", "subject": "Pharmacology", "ext": "PDF", "size": "1.4 MB", "modified": "2026-12-01", "badges": ["Revision"], "viewUrl": "https://drive.google.com/file/d/1UlD9pRDO5NoSnM85s_Ky6L1vUF9rk7WS/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1UlD9pRDO5NoSnM85s_Ky6L1vUF9rk7WS/preview", "duplicate": false}, {"id": "1W4CA7W5OXtL7tY2HfPsaXVRzarXDzA8n", "title": "pharmacology - MMDP9.pdf", "folder": "MCQ", "subject": "Pharmacology", "ext": "PDF", "size": "5.9 MB", "modified": "2026-11-13", "badges": [], "viewUrl": "https://drive.google.com/file/d/1W4CA7W5OXtL7tY2HfPsaXVRzarXDzA8n/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1W4CA7W5OXtL7tY2HfPsaXVRzarXDzA8n/preview", "duplicate": false}, {"id": "1OFynEH2Lki1h788p9MSs34NLE4OHj31r", "title": "MCQ Questions of Antibodies Lecture.pdf", "folder": "MCQ", "subject": "Microbiology", "ext": "PDF", "size": "2.6 MB", "modified": "2026-11-13", "badges": [], "viewUrl": "https://drive.google.com/file/d/1OFynEH2Lki1h788p9MSs34NLE4OHj31r/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1OFynEH2Lki1h788p9MSs34NLE4OHj31r/preview", "duplicate": false}, {"id": "1m8TP0qxjBFKidDsX5WlJt2JaxusF5ny-", "title": "Level 1 most important 1.pdf", "folder": "MCQ", "subject": "General", "ext": "PDF", "size": "2.3 MB", "modified": "2026-11-13", "badges": ["High-Yield"], "viewUrl": "https://drive.google.com/file/d/1m8TP0qxjBFKidDsX5WlJt2JaxusF5ny-/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1m8TP0qxjBFKidDsX5WlJt2JaxusF5ny-/preview", "duplicate": false}, {"id": "1dbiZyJdpOH5DzLX1DHAw-lunW7TyWFCL", "title": "MCQ Formative questions.pdf", "folder": "MCQ", "subject": "General", "ext": "PDF", "size": "2.0 MB", "modified": "2026-11-13", "badges": [], "viewUrl": "https://drive.google.com/file/d/1dbiZyJdpOH5DzLX1DHAw-lunW7TyWFCL/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1dbiZyJdpOH5DzLX1DHAw-lunW7TyWFCL/preview", "duplicate": false}, {"id": "1oHyATJEqzC5T0B2jV4ElDp08KstLBjK3", "title": "Mcq answer _241206_135332.pdf", "folder": "MCQ", "subject": "General", "ext": "PDF", "size": "2.5 MB", "modified": "2026-11-13", "badges": ["Answered"], "viewUrl": "https://drive.google.com/file/d/1oHyATJEqzC5T0B2jV4ElDp08KstLBjK3/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1oHyATJEqzC5T0B2jV4ElDp08KstLBjK3/preview", "duplicate": false}, {"id": "1Y7Ju_R8lDT8LWCCPdJ1-QvxFWAo4hgvv", "title": "MCQ-4-1.pdf", "folder": "MCQ", "subject": "General", "ext": "PDF", "size": "3.4 MB", "modified": "2026-11-13", "badges": [], "viewUrl": "https://drive.google.com/file/d/1Y7Ju_R8lDT8LWCCPdJ1-QvxFWAo4hgvv/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1Y7Ju_R8lDT8LWCCPdJ1-QvxFWAo4hgvv/preview", "duplicate": false}, {"id": "18bT1J7EHkj9a1Rquca15tTdP_jacEWs4", "title": "Mcq4 answer _241206_135607.pdf", "folder": "MCQ", "subject": "General", "ext": "PDF", "size": "1.9 MB", "modified": "2026-11-13", "badges": ["Answered"], "viewUrl": "https://drive.google.com/file/d/18bT1J7EHkj9a1Rquca15tTdP_jacEWs4/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/18bT1J7EHkj9a1Rquca15tTdP_jacEWs4/preview", "duplicate": false}, {"id": "1n__GoaufIPLMhXSQ7jvvAYYpTi5y_NnE", "title": "MCQ Lectutes 2.pdf", "folder": "MCQ", "subject": "General", "ext": "PDF", "size": "741 KB", "modified": "2026-11-13", "badges": [], "viewUrl": "https://drive.google.com/file/d/1n__GoaufIPLMhXSQ7jvvAYYpTi5y_NnE/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1n__GoaufIPLMhXSQ7jvvAYYpTi5y_NnE/preview", "duplicate": false}, {"id": "13gX1jxPkLV5HyomlcW1cZsHhWG849CVj", "title": "Year 1 - Notes.pdf", "folder": "MCQ", "subject": "General", "ext": "PDF", "size": "357 KB", "modified": "2026-11-13", "badges": ["Notes"], "viewUrl": "https://drive.google.com/file/d/13gX1jxPkLV5HyomlcW1cZsHhWG849CVj/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/13gX1jxPkLV5HyomlcW1cZsHhWG849CVj/preview", "duplicate": false}, {"id": "1f1nzfz0CgoYjeKS3aXdAMFXJZXxKhFxN", "title": "Year 1 - Q&A.pdf", "folder": "MCQ", "subject": "General", "ext": "PDF", "size": "139 KB", "modified": "2026-11-13", "badges": ["Answered"], "viewUrl": "https://drive.google.com/file/d/1f1nzfz0CgoYjeKS3aXdAMFXJZXxKhFxN/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1f1nzfz0CgoYjeKS3aXdAMFXJZXxKhFxN/preview", "duplicate": false}, {"id": "1ripDSIkIi89MT-_cXGPG6ucAWBnP8ZYe", "title": "Quiz on case 0&1-1.pdf", "folder": "MCQ", "subject": "General", "ext": "PDF", "size": "2.8 MB", "modified": "2026-11-13", "badges": [], "viewUrl": "https://drive.google.com/file/d/1ripDSIkIi89MT-_cXGPG6ucAWBnP8ZYe/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1ripDSIkIi89MT-_cXGPG6ucAWBnP8ZYe/preview", "duplicate": false}, {"id": "1MJwsXgacnIgiRDkhDevg4Sj2OISquvbo", "title": "Quiz on case 2&3-1.pdf", "folder": "MCQ", "subject": "General", "ext": "PDF", "size": "2.2 MB", "modified": "2026-11-13", "badges": [], "viewUrl": "https://drive.google.com/file/d/1MJwsXgacnIgiRDkhDevg4Sj2OISquvbo/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1MJwsXgacnIgiRDkhDevg4Sj2OISquvbo/preview", "duplicate": false}, {"id": "18ewuY20prlNb8Dc-d4Ycpq3XMH6QocF9", "title": "(Case 3 first Quiz).pdf", "folder": "MCQ", "subject": "General", "ext": "PDF", "size": "839 KB", "modified": "2026-11-13", "badges": [], "viewUrl": "https://drive.google.com/file/d/18ewuY20prlNb8Dc-d4Ycpq3XMH6QocF9/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/18ewuY20prlNb8Dc-d4Ycpq3XMH6QocF9/preview", "duplicate": false}, {"id": "1-ZkCdXRcR5WzhLAPL_BPs7gKeiEzk4VA", "title": "Quiz No 1_ Attempt review-1.pdf", "folder": "MCQ", "subject": "General", "ext": "PDF", "size": "186 KB", "modified": "2026-11-13", "badges": ["Answered"], "viewUrl": "https://drive.google.com/file/d/1-ZkCdXRcR5WzhLAPL_BPs7gKeiEzk4VA/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1-ZkCdXRcR5WzhLAPL_BPs7gKeiEzk4VA/preview", "duplicate": false}, {"id": "1U6FlQzZFUNlJkEfG4v9d5BcKcKSpjKtb", "title": "Quiz No 2_ Attempt review.pdf", "folder": "MCQ", "subject": "General", "ext": "PDF", "size": "421 KB", "modified": "2026-11-13", "badges": ["Answered"], "viewUrl": "https://drive.google.com/file/d/1U6FlQzZFUNlJkEfG4v9d5BcKcKSpjKtb/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1U6FlQzZFUNlJkEfG4v9d5BcKcKSpjKtb/preview", "duplicate": false}, {"id": "1VY_YIwWjVMBw11Xk4zjcdelxow-VOocz", "title": "Quiz No 2_ Attempt review-1.pdf", "folder": "MCQ", "subject": "General", "ext": "PDF", "size": "296 KB", "modified": "2026-11-13", "badges": ["Check Version"], "viewUrl": "https://drive.google.com/file/d/1VY_YIwWjVMBw11Xk4zjcdelxow-VOocz/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1VY_YIwWjVMBw11Xk4zjcdelxow-VOocz/preview", "duplicate": false}, {"id": "1iVNm6tcVIO5aGsKliPInDhW6DA88NAen", "title": "Quizzes answer-1.pdf", "folder": "MCQ", "subject": "General", "ext": "PDF", "size": "3.9 MB", "modified": "2026-11-13", "badges": ["Answered"], "viewUrl": "https://drive.google.com/file/d/1iVNm6tcVIO5aGsKliPInDhW6DA88NAen/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1iVNm6tcVIO5aGsKliPInDhW6DA88NAen/preview", "duplicate": false}, {"id": "1YfqDwNO1_v0ssAS0dd5sGUX0Ez_I7R0h", "title": "CamScanner 04-09-2021 13.25-1.pdf", "folder": "MCQ", "subject": "General", "ext": "PDF", "size": "1.6 MB", "modified": "2026-11-13", "badges": ["Scanned"], "viewUrl": "https://drive.google.com/file/d/1YfqDwNO1_v0ssAS0dd5sGUX0Ez_I7R0h/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1YfqDwNO1_v0ssAS0dd5sGUX0Ez_I7R0h/preview", "duplicate": false}, {"id": "1IvkyfRTdvJxGRIQPcketqxZmo6EmDuNp", "title": "4_5861603896215999197.pdf", "folder": "MCQ", "subject": "General", "ext": "PDF", "size": "1.0 MB", "modified": "2026-11-13", "badges": [], "viewUrl": "https://drive.google.com/file/d/1IvkyfRTdvJxGRIQPcketqxZmo6EmDuNp/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1IvkyfRTdvJxGRIQPcketqxZmo6EmDuNp/preview", "duplicate": false}, {"id": "1PcDOpM4QUhUf_-uqO8YIldtNvhPUXFPt", "title": "DOC-20240121-WA0181.-Copy.pdf", "folder": "MCQ", "subject": "General", "ext": "PDF", "size": "2.9 MB", "modified": "2026-11-13", "badges": [], "viewUrl": "https://drive.google.com/file/d/1PcDOpM4QUhUf_-uqO8YIldtNvhPUXFPt/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1PcDOpM4QUhUf_-uqO8YIldtNvhPUXFPt/preview", "duplicate": false}, {"id": "1-gStDJh-X-ut23COMNn49GC-T0km2z9w", "title": "New Doc-01-1.pdf", "folder": "MCQ", "subject": "General", "ext": "PDF", "size": "2.8 MB", "modified": "2026-11-13", "badges": [], "viewUrl": "https://drive.google.com/file/d/1-gStDJh-X-ut23COMNn49GC-T0km2z9w/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1-gStDJh-X-ut23COMNn49GC-T0km2z9w/preview", "duplicate": false}, {"id": "1Mm21Sg8A4YHApFwjyqmv_enNLkyNgTmj", "title": "DOC-20220124-WA0048..pdf", "folder": "MCQ", "subject": "General", "ext": "PDF", "size": "419 KB", "modified": "2026-11-13", "badges": [], "viewUrl": "https://drive.google.com/file/d/1Mm21Sg8A4YHApFwjyqmv_enNLkyNgTmj/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1Mm21Sg8A4YHApFwjyqmv_enNLkyNgTmj/preview", "duplicate": false}, {"id": "1mz4DzQJhj079QlVsrye1F7G9_55p8Cn9", "title": "Document1.pdf", "folder": "MCQ", "subject": "General", "ext": "PDF", "size": "380 KB", "modified": "2026-11-13", "badges": [], "viewUrl": "https://drive.google.com/file/d/1mz4DzQJhj079QlVsrye1F7G9_55p8Cn9/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1mz4DzQJhj079QlVsrye1F7G9_55p8Cn9/preview", "duplicate": false}, {"id": "1Ia9KrfFV6f9QpgqGXUkxUX6aDN3Fujep", "title": "Answer.pdf", "folder": "SAP (Essay)", "subject": "General", "ext": "PDF", "size": "4.8 MB", "modified": "2026-12-17", "badges": ["Answered", "High-Yield"], "viewUrl": "https://drive.google.com/file/d/1Ia9KrfFV6f9QpgqGXUkxUX6aDN3Fujep/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1Ia9KrfFV6f9QpgqGXUkxUX6aDN3Fujep/preview", "duplicate": false}, {"id": "12ptbb-GN_wWwTGZDIMnmda5cqp47Hu3C", "title": "Sap answers _250808_041831.pdf", "folder": "SAP (Essay)", "subject": "General", "ext": "PDF", "size": "16.1 MB", "modified": "2026-11-13", "badges": ["Answered"], "viewUrl": "https://drive.google.com/file/d/12ptbb-GN_wWwTGZDIMnmda5cqp47Hu3C/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/12ptbb-GN_wWwTGZDIMnmda5cqp47Hu3C/preview", "duplicate": false}, {"id": "1BA9FgWwvDh92MDqakUYBCOTo0PRvT_CX", "title": "[ Formative SAP Exam Questions (2023-2024) ].pdf", "folder": "SAP (Essay)", "subject": "General", "ext": "PDF", "size": "752 KB", "modified": "2026-11-13", "badges": ["High-Yield"], "viewUrl": "https://drive.google.com/file/d/1BA9FgWwvDh92MDqakUYBCOTo0PRvT_CX/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1BA9FgWwvDh92MDqakUYBCOTo0PRvT_CX/preview", "duplicate": false}, {"id": "1QoEe1PxH-LKTf-qSZLOnDhWEESaSqd1R", "title": "SAP Formative Exam (2021-2022) (1)_250524_233107.pdf", "folder": "SAP (Essay)", "subject": "General", "ext": "PDF", "size": "4.3 MB", "modified": "2026-11-13", "badges": [], "viewUrl": "https://drive.google.com/file/d/1QoEe1PxH-LKTf-qSZLOnDhWEESaSqd1R/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1QoEe1PxH-LKTf-qSZLOnDhWEESaSqd1R/preview", "duplicate": false}, {"id": "1v_8AnD3CWS0gcr9REqKGhAb12rA8kbKp", "title": "New 2_250524_233358.pdf", "folder": "SAP (Essay)", "subject": "General", "ext": "PDF", "size": "352 KB", "modified": "2026-11-13", "badges": [], "viewUrl": "https://drive.google.com/file/d/1v_8AnD3CWS0gcr9REqKGhAb12rA8kbKp/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1v_8AnD3CWS0gcr9REqKGhAb12rA8kbKp/preview", "duplicate": false}, {"id": "105AfEi_2X9c5DOGlObqXGehzA3lYiKLJ", "title": "[ Formative SAP Exam Questions (2023-2024) ] (1).pdf", "folder": "SAP (Essay)", "subject": "General", "ext": "PDF", "size": "752 KB", "modified": "2026-11-13", "badges": ["Duplicate"], "duplicate": true, "viewUrl": "https://drive.google.com/file/d/105AfEi_2X9c5DOGlObqXGehzA3lYiKLJ/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/105AfEi_2X9c5DOGlObqXGehzA3lYiKLJ/preview"}, {"id": "17o7PqkGV4KozlCWLLuxfRRer3Ph-96s_", "title": "[ Formative SAP Exam Questions (2023-2024) ] _250524_232948.pdf", "folder": "SAP (Essay)", "subject": "General", "ext": "PDF", "size": "752 KB", "modified": "2026-11-13", "badges": ["Duplicate"], "duplicate": true, "viewUrl": "https://drive.google.com/file/d/17o7PqkGV4KozlCWLLuxfRRer3Ph-96s_/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/17o7PqkGV4KozlCWLLuxfRRer3Ph-96s_/preview"}, {"id": "1M8dIbs3FsKJEZ41RqHmxWOo3zwxWJtUp", "title": "[ Formative SAP Exam Questions (2023-2024) ] _250524_232948 (1).pdf", "folder": "SAP (Essay)", "subject": "General", "ext": "PDF", "size": "752 KB", "modified": "2026-11-13", "badges": ["Duplicate"], "duplicate": true, "viewUrl": "https://drive.google.com/file/d/1M8dIbs3FsKJEZ41RqHmxWOo3zwxWJtUp/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1M8dIbs3FsKJEZ41RqHmxWOo3zwxWJtUp/preview"}, {"id": "1DYhoosSK0S2GZaXmMxX8yxuajGzZYPvT", "title": "SAP Formative Exam (2021-2022) (1)_250524_233107 (1).pdf", "folder": "SAP (Essay)", "subject": "General", "ext": "PDF", "size": "4.3 MB", "modified": "2026-11-13", "badges": ["Duplicate"], "duplicate": true, "viewUrl": "https://drive.google.com/file/d/1DYhoosSK0S2GZaXmMxX8yxuajGzZYPvT/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1DYhoosSK0S2GZaXmMxX8yxuajGzZYPvT/preview"}, {"id": "1IzlZ2bWDvX9TEybboGs_gEh_TMxDniwY", "title": "SAP Formative Exam (2021-2022) (1)_250524_233107 (2).pdf", "folder": "SAP (Essay)", "subject": "General", "ext": "PDF", "size": "4.3 MB", "modified": "2026-11-13", "badges": ["Duplicate"], "duplicate": true, "viewUrl": "https://drive.google.com/file/d/1IzlZ2bWDvX9TEybboGs_gEh_TMxDniwY/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1IzlZ2bWDvX9TEybboGs_gEh_TMxDniwY/preview"}, {"id": "1qpUumI_GdLqoRB8aG66UGB51W5lPQUxP", "title": "Spotter revision Semester 1.pdf", "folder": "Spotter", "subject": "General", "ext": "PDF", "size": "2.3 MB", "modified": "2026-11-13", "badges": ["High-Yield"], "viewUrl": "https://drive.google.com/file/d/1qpUumI_GdLqoRB8aG66UGB51W5lPQUxP/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1qpUumI_GdLqoRB8aG66UGB51W5lPQUxP/preview", "duplicate": false}, {"id": "1hZwf9hD5dO6kKGxqlafJ_lLNUFw_a88h", "title": "spotter exam recall.pdf", "folder": "Spotter", "subject": "General", "ext": "PDF", "size": "112 KB", "modified": "2026-11-13", "badges": ["High-Yield"], "viewUrl": "https://drive.google.com/file/d/1hZwf9hD5dO6kKGxqlafJ_lLNUFw_a88h/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1hZwf9hD5dO6kKGxqlafJ_lLNUFw_a88h/preview", "duplicate": false}, {"id": "1odFX19TYnL5hu94VAPXHgsJPwMCeiQfl", "title": "spotter revision g. histology.pdf", "folder": "Spotter", "subject": "General Histology", "ext": "PDF", "size": "4.5 MB", "modified": "2026-11-13", "badges": ["Revision"], "viewUrl": "https://drive.google.com/file/d/1odFX19TYnL5hu94VAPXHgsJPwMCeiQfl/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1odFX19TYnL5hu94VAPXHgsJPwMCeiQfl/preview", "duplicate": false}, {"id": "1TbcaavPDtinQViI06xJDv0FdM1ZtDIx9", "title": "oral histology revision.pptx", "folder": "Spotter", "subject": "Oral Histology", "ext": "PPTX", "size": "53.8 MB", "modified": "2026-11-13", "badges": ["Revision"], "viewUrl": "https://drive.google.com/file/d/1TbcaavPDtinQViI06xJDv0FdM1ZtDIx9/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1TbcaavPDtinQViI06xJDv0FdM1ZtDIx9/preview", "duplicate": false}, {"id": "1-olJaz78jDBWFw-ralb6fyV6-_xtt0XR", "title": "Tooth morpho guide spotter revision.pdf", "folder": "Spotter", "subject": "Dental Morphology", "ext": "PDF", "size": "1.7 MB", "modified": "2026-12-01", "badges": ["Revision"], "viewUrl": "https://drive.google.com/file/d/1-olJaz78jDBWFw-ralb6fyV6-_xtt0XR/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1-olJaz78jDBWFw-ralb6fyV6-_xtt0XR/preview", "duplicate": false}, {"id": "1ZCYGIzOjNcsvv76d-KQy65L2ddjCKdL_", "title": "revision on oral morphology (1).pptx", "folder": "Spotter", "subject": "Dental Morphology", "ext": "PPTX", "size": "1.7 MB", "modified": "2026-11-13", "badges": ["Revision"], "viewUrl": "https://drive.google.com/file/d/1ZCYGIzOjNcsvv76d-KQy65L2ddjCKdL_/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1ZCYGIzOjNcsvv76d-KQy65L2ddjCKdL_/preview", "duplicate": false}, {"id": "106gcPHaVHzpk99rh7Bmfd7ONCI1uQdty", "title": "dental anatomy spotter.pptx", "folder": "Spotter", "subject": "Dental Morphology", "ext": "PPTX", "size": "9.0 MB", "modified": "2026-11-13", "badges": ["Revision"], "viewUrl": "https://drive.google.com/file/d/106gcPHaVHzpk99rh7Bmfd7ONCI1uQdty/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/106gcPHaVHzpk99rh7Bmfd7ONCI1uQdty/preview", "duplicate": false}, {"id": "1goEYqzg3UiwZ4Dx8868xhFDvt6nN4ekc", "title": "A morph quiz.pdf", "folder": "Spotter", "subject": "Dental Morphology", "ext": "PDF", "size": "1.0 MB", "modified": "2026-11-13", "badges": ["Quiz"], "viewUrl": "https://drive.google.com/file/d/1goEYqzg3UiwZ4Dx8868xhFDvt6nN4ekc/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1goEYqzg3UiwZ4Dx8868xhFDvt6nN4ekc/preview", "duplicate": false}, {"id": "1i3KAK8Vg7xgm__V8mPSJr-Sm8TZHtvxf", "title": "B morph quiz.pdf", "folder": "Spotter", "subject": "Dental Morphology", "ext": "PDF", "size": "789 KB", "modified": "2026-11-13", "badges": ["Quiz"], "viewUrl": "https://drive.google.com/file/d/1i3KAK8Vg7xgm__V8mPSJr-Sm8TZHtvxf/view?usp=drivesdk", "previewUrl": "https://drive.google.com/file/d/1i3KAK8Vg7xgm__V8mPSJr-Sm8TZHtvxf/preview", "duplicate": false}];
+
+// State in localStorage
+const store = {
+  get(k, def) { try { const v = localStorage.getItem('mmdp_' + k); return v ? JSON.parse(v) : def; } catch { return def; } },
+  set(k, v) { localStorage.setItem('mmdp_' + k, JSON.stringify(v)); }
+};
+
+let statuses = store.get('statuses', {});
+let pinned = store.get('pinned', {});
+let notes = store.get('notes', {});
+let customFiles = store.get('customFiles', []);
+let habits = store.get('habits', {});
+let activeFolder = 'all';
+let viewMode = 'grid';
+let editingNoteId = null;
+
+function allFiles() { return [...customFiles, ...BASE_FILES]; }
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2400);
+}
+
+// Theme
+function applyTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  store.set('theme', t);
+  const lbl = document.getElementById('themeLabel');
+  if (lbl) lbl.textContent = t === 'dark' ? 'الوضع الفاتح' : 'الوضع الداكن';
+}
+function toggleTheme() {
+  const cur = document.documentElement.getAttribute('data-theme');
+  applyTheme(cur === 'dark' ? 'light' : 'dark');
+}
+
+// Navigation
+function go(sec) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-' + sec).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.toggle('active', n.dataset.sec === sec));
+  toggleSidebar(false);
+  if (sec === 'dashboard') renderDashboard();
+  if (sec === 'library') renderLibrary();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function toggleSidebar(force) {
+  const sb = document.getElementById('sidebar'), ov = document.getElementById('overlay');
+  const open = typeof force === 'boolean' ? force : !sb.classList.contains('open');
+  sb.classList.toggle('open', open); ov.classList.toggle('show', open);
+}
+function switchSub(group, id, btn) {
+  document.querySelectorAll(`#sec-${group} .subtab-panel`).forEach(p => p.classList.remove('active'));
+  document.getElementById(`${group}-${id}`).classList.add('active');
+  btn.parentElement.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+function closeModal(id) {
+  document.getElementById(id).classList.remove('show');
+  if (id === 'previewModal') document.getElementById('previewFrame').src = 'about:blank';
+}
+
+// Dashboard
+function renderDashboard() {
+  const unique = allFiles().filter(f => !f.duplicate);
+  const done = unique.filter(f => statuses[f.id] === 'done').length;
+  const active = unique.filter(f => statuses[f.id] === 'progress' || statuses[f.id] === 'review').length;
+  const pinCount = unique.filter(f => pinned[f.id]).length;
+  const pct = unique.length ? Math.round((done / unique.length) * 100) : 0;
+
+  document.getElementById('kpiTotal').textContent = unique.length;
+  document.getElementById('navFileCount').textContent = unique.length;
+  document.getElementById('kpiDone').textContent = done;
+  document.getElementById('kpiPct').textContent = `${pct}% من إجمالي المكتبة`;
+  document.getElementById('kpiActive').textContent = active;
+  document.getElementById('kpiPinned').textContent = pinCount;
+
+  // Folder progress
+  const folderNames = ['Summaries', 'MCQ', 'SAP (Essay)', 'Spotter', 'Quizzes 26/27', 'MMDP10 Guides'];
+  document.getElementById('folderProgress').innerHTML = folderNames.map(fn => {
+    const list = unique.filter(f => f.folder === fn);
+    const d = list.filter(f => statuses[f.id] === 'done').length;
+    const p = list.length ? Math.round((d / list.length) * 100) : 0;
+    return `<div class="prog-row">
+      <div class="prog-head"><span class="en">${fn}</span><span class="en">${d}/${list.length} (${p}%)</span></div>
+      <div class="prog-track"><div class="prog-fill" style="width:${p}%"></div></div>
+    </div>`;
+  }).join('');
+
+  // Subject progress (non-General)
+  const subjs = [...new Set(unique.map(f => f.subject).filter(s => s !== 'General'))].sort();
+  document.getElementById('subjectProgress').innerHTML = subjs.map(s => {
+    const list = unique.filter(f => f.subject === s);
+    const d = list.filter(f => statuses[f.id] === 'done').length;
+    const p = list.length ? Math.round((d / list.length) * 100) : 0;
+    return `<div class="prog-row">
+      <div class="prog-head"><span class="en">${s}</span><span class="en">${d}/${list.length}</span></div>
+      <div class="prog-track"><div class="prog-fill" style="width:${p}%;background:var(--teal)"></div></div>
+    </div>`;
+  }).join('');
+
+  // Pinned quick list
+  const pinList = unique.filter(f => pinned[f.id]).slice(0, 6);
+  document.getElementById('pinnedQuickList').innerHTML = pinList.length
+    ? pinList.map(f => `<a href="${f.viewUrl}" target="_blank" rel="noopener" style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:6px;background:var(--surface-2);font-size:12.5px;border:1px solid var(--border)">
+        <span class="ltr-text" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:78%;font-weight:600">${f.title}</span>
+        <span class="badge b-subj">${f.folder}</span>
+      </a>`).join('')
+    : '<p style="font-size:12.5px;color:var(--text-muted)">لم تثبّت أي ملفات بعد. اضغط على أيقونة الدبوس في المكتبة لتظهر هنا.</p>';
+
+  // Folders strip
+  document.getElementById('foldersGrid').innerHTML = FOLDERS.map(fl => `
+    <a class="folder-card" href="${fl.url}" target="_blank" rel="noopener">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+      <div><h4>${fl.name}</h4><p>${fl.desc}</p></div>
+    </a>`).join('');
+
+  renderHabits();
+}
+
+// Habits (last 7 days)
+function renderHabits() {
+  const daysAr = ['الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+  let html = '';
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date(); d.setDate(d.getDate() - i);
+    const key = d.toISOString().slice(0, 10);
+    const isDone = !!habits[key];
+    html += `<button class="habit-day ${isDone ? 'done' : ''}" onclick="toggleHabit('${key}')">
+      <div>${daysAr[d.getDay()].slice(0,3)}</div>
+      <div style="font-size:10px;font-family:Inter">${d.getDate()}/${d.getMonth()+1}</div>
+      <div class="dot"></div>
+    </button>`;
+  }
+  document.getElementById('habitDays').innerHTML = html;
+}
+function toggleHabit(key) { habits[key] = !habits[key]; store.set('habits', habits); renderHabits(); }
+
+// Countdown
+function initCountdown() {
+  const saved = store.get('examDate', '2027-01-17');
+  document.getElementById('examDateInput').value = saved;
+  updateCountdown();
+  setInterval(updateCountdown, 1000);
+}
+function saveExamDate() { store.set('examDate', document.getElementById('examDateInput').value); updateCountdown(); }
+function updateCountdown() {
+  const val = document.getElementById('examDateInput').value;
+  if (!val) return;
+  const diff = Math.max(0, new Date(val + 'T09:00:00') - new Date());
+  const d = Math.floor(diff / 86400000);
+  const h = Math.floor((diff % 86400000) / 3600000);
+  const m = Math.floor((diff % 3600000) / 60000);
+  const s = Math.floor((diff % 60000) / 1000);
+  document.getElementById('cdD').textContent = String(d).padStart(2,'0');
+  document.getElementById('cdH').textContent = String(h).padStart(2,'0');
+  document.getElementById('cdM').textContent = String(m).padStart(2,'0');
+  document.getElementById('cdS').textContent = String(s).padStart(2,'0');
+}
+
+// Library
+function initLibraryFilters() {
+  const files = allFiles();
+  const folders = ['all', 'Summaries', 'MCQ', 'SAP (Essay)', 'Spotter', 'Quizzes 26/27', 'MMDP10 Guides'];
+  if (customFiles.length) folders.push('Custom');
+  document.getElementById('folderPills').innerHTML = folders.map(fl =>
+    `<button class="pill ${activeFolder === fl ? 'active' : ''}" onclick="setFolderFilter('${fl}')">${fl === 'all' ? 'الكل' : fl}</button>`
+  ).join('');
+
+  const subjs = [...new Set(files.map(f => f.subject))].sort();
+  document.getElementById('subjFilter').innerHTML = `<option value="all">كل المواد</option>` +
+    subjs.map(s => `<option value="${s}">${s}</option>`).join('');
+}
+function setFolderFilter(fl) { activeFolder = fl; initLibraryFilters(); renderLibrary(); }
+function toggleViewMode() {
+  viewMode = viewMode === 'grid' ? 'table' : 'grid';
+  document.getElementById('viewModeBtn').textContent = viewMode === 'grid' ? 'عرض جدول' : 'عرض بطاقات';
+  renderLibrary();
+}
+
+function getFilteredFiles() {
+  const q = document.getElementById('searchInput').value.trim().toLowerCase();
+  const subj = document.getElementById('subjFilter').value;
+  const st = document.getElementById('statusFilter').value;
+  const hideDup = document.getElementById('hideDupChk').checked;
+
+  return allFiles().filter(f => {
+    if (hideDup && f.duplicate) return false;
+    if (activeFolder !== 'all' && f.folder !== activeFolder) return false;
+    if (subj !== 'all' && f.subject !== subj) return false;
+    const curSt = statuses[f.id] || 'todo';
+    if (st === 'pinned' && !pinned[f.id]) return false;
+    else if (st === 'answered' && !(f.badges || []).includes('Answered')) return false;
+    else if (['todo','progress','review','done'].includes(st) && curSt !== st) return false;
+    if (q) {
+      const hay = `${f.title} ${f.subject} ${f.folder} ${(f.badges||[]).join(' ')} ${notes[f.id]||''}`.toLowerCase();
+      if (!hay.includes(q)) return false;
+    }
+    return true;
+  });
+}
+
+function badgeClass(b) {
+  if (b === 'Answered') return 'b-ans';
+  if (b === 'High-Yield') return 'b-hy';
+  if (b === 'Duplicate') return 'b-dup';
+  return 'b-neutral';
+}
+
+function renderLibrary() {
+  const list = getFilteredFiles();
+  document.getElementById('libCount').textContent = `عرض ${list.length} ملف`;
+  const cont = document.getElementById('libraryContainer');
+  if (!list.length) { cont.innerHTML = '<div class="empty-state">لا توجد ملفات مطابقة للبحث أو الفلتر الحالي.</div>'; return; }
+
+  const pinSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="17" x2="12" y2="22"/><path d="M5 17h14v-1.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V6h1a2 2 0 0 0 0-4H8a2 2 0 0 0 0 4h1v4.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24Z"/></svg>`;
+  const noteSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>`;
+
+  if (viewMode === 'grid') {
+    cont.innerHTML = `<div class="files-grid">${list.map(f => {
+      const st = statuses[f.id] || 'todo';
+      const stCls = st === 'done' ? 'is-done' : st === 'progress' ? 'is-prog' : st === 'review' ? 'is-rev' : '';
+      const extCls = f.ext === 'PPTX' ? 'b-pptx' : f.ext === 'LINK' ? 'b-link' : 'b-pdf';
+      return `<div class="file-card ${stCls} ${f.duplicate ? 'is-dup' : ''}">
+        <div class="file-top">
+          <div class="file-badges">
+            <span class="badge ${extCls}">${f.ext}</span>
+            <span class="badge b-subj">${f.subject}</span>
+            ${(f.badges||[]).map(b => `<span class="badge ${badgeClass(b)}">${b}</span>`).join('')}
+          </div>
+          <div style="display:flex;gap:2px">
+            <button class="icon-btn ${notes[f.id] ? 'has-note' : ''}" onclick="openNoteModal('${f.id}')" title="ملاحظة">${noteSvg}</button>
+            <button class="icon-btn ${pinned[f.id] ? 'pinned' : ''}" onclick="togglePin('${f.id}')" title="تثبيت">${pinSvg}</button>
+          </div>
+        </div>
+        <div class="file-title ltr-text">${f.title}</div>
+        <div class="file-meta"><span>${f.folder}</span><span>${f.size} • ${f.modified}</span></div>
+        <div class="file-actions">
+          <select class="status-sel" onchange="setStatus('${f.id}',this.value)">
+            <option value="todo" ${st==='todo'?'selected':''}>لم أبدأ</option>
+            <option value="progress" ${st==='progress'?'selected':''}>قيد المذاكرة</option>
+            <option value="review" ${st==='review'?'selected':''}>مراجعة</option>
+            <option value="done" ${st==='done'?'selected':''}>مكتمل</option>
+          </select>
+          ${f.previewUrl ? `<button class="btn-outline btn-sm" style="margin-right:auto" onclick="openPreview('${f.id}')">معاينة</button>` : '<span style="margin-right:auto"></span>'}
+          <a class="btn-primary btn-sm" href="${f.viewUrl}" target="_blank" rel="noopener">فتح</a>
+        </div>
+      </div>`;
+    }).join('')}</div>`;
+  } else {
+    cont.innerHTML = `<div class="files-table-wrap"><table class="data-table">
+      <thead><tr><th>الملف</th><th>المجلد</th><th>المادة</th><th>الحجم</th><th>الحالة</th><th>إجراءات</th></tr></thead>
+      <tbody>${list.map(f => {
+        const st = statuses[f.id] || 'todo';
+        return `<tr class="${f.duplicate?'is-dup':''}">
+          <td class="ltr-text" style="font-weight:700">${f.title}</td>
+          <td class="en">${f.folder}</td>
+          <td><span class="badge b-subj">${f.subject}</span></td>
+          <td class="en">${f.size}</td>
+          <td>
+            <select class="status-sel" onchange="setStatus('${f.id}',this.value)">
+              <option value="todo" ${st==='todo'?'selected':''}>لم أبدأ</option>
+              <option value="progress" ${st==='progress'?'selected':''}>قيد المذاكرة</option>
+              <option value="review" ${st==='review'?'selected':''}>مراجعة</option>
+              <option value="done" ${st==='done'?'selected':''}>مكتمل</option>
+            </select>
+          </td>
+          <td style="white-space:nowrap">
+            ${f.previewUrl ? `<button class="btn-outline btn-sm" onclick="openPreview('${f.id}')">معاينة</button>` : ''}
+            <a class="btn-primary btn-sm" href="${f.viewUrl}" target="_blank" rel="noopener">فتح</a>
+          </td>
+        </tr>`;
+      }).join('')}</tbody>
+    </table></div>`;
+  }
+}
+
+function setStatus(id, val) { statuses[id] = val; store.set('statuses', statuses); renderLibrary(); renderDashboard(); }
+function togglePin(id) { pinned[id] = !pinned[id]; store.set('pinned', pinned); renderLibrary(); renderDashboard(); }
+function openPreview(id) {
+  const f = allFiles().find(x => x.id === id); if (!f) return;
+  document.getElementById('previewTitle').textContent = f.title;
+  document.getElementById('previewExtLink').href = f.viewUrl;
+  document.getElementById('previewFrame').src = f.previewUrl;
+  document.getElementById('previewModal').classList.add('show');
+}
+function openNoteModal(id) {
+  const f = allFiles().find(x => x.id === id); if (!f) return;
+  editingNoteId = id;
+  document.getElementById('noteFileTitle').textContent = f.title;
+  document.getElementById('noteTextarea').value = notes[id] || '';
+  document.getElementById('noteModal').classList.add('show');
+}
+function saveNote() {
+  if (!editingNoteId) return;
+  notes[editingNoteId] = document.getElementById('noteTextarea').value.trim();
+  store.set('notes', notes); closeModal('noteModal'); renderLibrary(); toast('تم حفظ الملاحظة');
+}
+function openAddFileModal() { document.getElementById('addFileModal').classList.add('show'); }
+function addCustomFile() {
+  const title = document.getElementById('afTitle').value.trim();
+  const url = document.getElementById('afUrl').value.trim();
+  if (!title || !url) return toast('اكتب الاسم والرابط أولاً');
+  const m = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+  const f = {
+    id: 'custom_' + Date.now(), title, viewUrl: url,
+    previewUrl: m ? `https://drive.google.com/file/d/${m[1]}/preview` : '',
+    folder: document.getElementById('afFolder').value,
+    subject: document.getElementById('afSubj').value.trim() || 'General',
+    ext: 'LINK', size: '—', modified: new Date().toISOString().slice(0,10), badges: ['Custom'], duplicate: false
+  };
+  customFiles.unshift(f); store.set('customFiles', customFiles);
+  document.getElementById('afTitle').value = ''; document.getElementById('afUrl').value = '';
+  closeModal('addFileModal'); initLibraryFilters(); renderLibrary(); renderDashboard(); toast('تمت إضافة الملف');
+}
+
+// Backup Export/Import
+function exportBackup() {
+  const data = { statuses, pinned, notes, customFiles, habits, flashcards: userCards, examDate: store.get('examDate','2027-01-17') };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'mmdp10_hub_backup.json'; a.click(); toast('تم تصدير النسخة الاحتياطية');
+}
+function importBackup(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = () => {
+    try {
+      const d = JSON.parse(r.result);
+      if (d.statuses) { statuses = d.statuses; store.set('statuses', statuses); }
+      if (d.pinned) { pinned = d.pinned; store.set('pinned', pinned); }
+      if (d.notes) { notes = d.notes; store.set('notes', notes); }
+      if (d.customFiles) { customFiles = d.customFiles; store.set('customFiles', customFiles); }
+      if (d.habits) { habits = d.habits; store.set('habits', habits); }
+      if (d.flashcards) { userCards = d.flashcards; store.set('flashcards', userCards); initFlashcards(); }
+      if (d.examDate) { store.set('examDate', d.examDate); document.getElementById('examDateInput').value = d.examDate; }
+      initLibraryFilters(); renderDashboard(); renderLibrary(); toast('تم استيراد البيانات بنجاح');
+    } catch { toast('ملف غير صالح'); }
+  };
+  r.readAsText(file);
+}
+
+// ==================== DENTAL CHART ====================
+const PERM_INFO = {
+  1: { name: 'Central Incisor', short: 'CI', rootsU: '1', rootsL: '1', erU: '7–8 yrs', erL: '6–7 yrs' },
+  2: { name: 'Lateral Incisor', short: 'LI', rootsU: '1', rootsL: '1', erU: '8–9 yrs', erL: '7–8 yrs' },
+  3: { name: 'Canine', short: 'C', rootsU: '1', rootsL: '1', erU: '11–12 yrs', erL: '9–10 yrs' },
+  4: { name: 'First Premolar', short: 'P1', rootsU: '2 (B & P)', rootsL: '1', erU: '10–11 yrs', erL: '10–12 yrs' },
+  5: { name: 'Second Premolar', short: 'P2', rootsU: '1', rootsL: '1', erU: '10–12 yrs', erL: '11–12 yrs' },
+  6: { name: 'First Molar', short: 'M1', rootsU: '3 (MB, DB, P)', rootsL: '2 (M & D)', erU: '6–7 yrs', erL: '6–7 yrs' },
+  7: { name: 'Second Molar', short: 'M2', rootsU: '3 (MB, DB, P)', rootsL: '2 (M & D)', erU: '12–13 yrs', erL: '11–13 yrs' },
+  8: { name: 'Third Molar', short: 'M3', rootsU: '3 (variable)', rootsL: '2 (variable)', erU: '17–21 yrs', erL: '17–21 yrs' },
+};
+const DEC_INFO = {
+  1: { name: 'Central Incisor', short: 'CI', p: 'A', rootsU: '1', rootsL: '1', erU: '8–12 mos', erL: '6–10 mos' },
+  2: { name: 'Lateral Incisor', short: 'LI', p: 'B', rootsU: '1', rootsL: '1', erU: '9–13 mos', erL: '10–16 mos' },
+  3: { name: 'Canine', short: 'C', p: 'C', rootsU: '1', rootsL: '1', erU: '16–22 mos', erL: '17–23 mos' },
+  4: { name: 'First Molar', short: 'M1', p: 'D', rootsU: '3', rootsL: '2', erU: '13–19 mos', erL: '14–18 mos' },
+  5: { name: 'Second Molar', short: 'M2', p: 'E', rootsU: '3', rootsL: '2', erU: '25–33 mos', erL: '23–31 mos' },
+};
+
+function buildTeeth(type) {
+  const res = [];
+  const isP = type === 'permanent';
+  const max = isP ? 8 : 5;
+  const qs = isP ? [1,2,3,4] : [5,6,7,8];
+  const qMeta = {
+    1: { arch: 'Maxillary', side: 'Right', palmer: n => `${n}┘` },
+    2: { arch: 'Maxillary', side: 'Left', palmer: n => `└${n}` },
+    3: { arch: 'Mandibular', side: 'Left', palmer: n => `┌${n}` },
+    4: { arch: 'Mandibular', side: 'Right', palmer: n => `${n}┐` },
+  };
+  const decLetters = 'ABCDEFGHIJKLMNOPQRST';
+  qs.forEach((q, qi) => {
+    const qBase = qi + 1;
+    const m = qMeta[qBase];
+    for (let i = 1; i <= max; i++) {
+      const fdi = `${q}${i}`;
+      let univ;
+      if (isP) {
+        if (qBase === 1) univ = String(9 - i);
+        if (qBase === 2) univ = String(8 + i);
+        if (qBase === 3) univ = String(25 - i);
+        if (qBase === 4) univ = String(24 + i);
+      } else {
+        let idx;
+        if (qBase === 1) idx = 5 - i;
+        if (qBase === 2) idx = 4 + i;
+        if (qBase === 3) idx = 15 - i;
+        if (qBase === 4) idx = 14 + i;
+        univ = decLetters[idx];
+      }
+      const info = isP ? PERM_INFO[i] : DEC_INFO[i];
+      res.push({
+        type, q, qBase, i, fdi, univ,
+        palmer: m.palmer(isP ? i : info.p),
+        fullName: `${m.arch} ${m.side} ${info.name}`,
+        short: info.short,
+        roots: m.arch === 'Maxillary' ? info.rootsU : info.rootsL,
+        eruption: m.arch === 'Maxillary' ? info.erU : info.erL,
+      });
+    }
+  });
+  return res;
+}
+const ALL_TEETH = [...buildTeeth('permanent'), ...buildTeeth('deciduous')];
+let curDent = 'permanent';
+let selFdi = '11';
+
+function setDentition(t) {
+  curDent = t;
+  document.getElementById('dentPermBtn').classList.toggle('active', t === 'permanent');
+  document.getElementById('dentDecBtn').classList.toggle('active', t === 'deciduous');
+  selFdi = t === 'permanent' ? '11' : '51';
+  renderChart();
+}
+function renderChart() {
+  const list = ALL_TEETH.filter(t => t.type === curDent);
+  const q1 = list.filter(t => t.qBase === 1).sort((a,b) => b.i - a.i);
+  const q2 = list.filter(t => t.qBase === 2).sort((a,b) => a.i - b.i);
+  const q4 = list.filter(t => t.qBase === 4).sort((a,b) => b.i - a.i);
+  const q3 = list.filter(t => t.qBase === 3).sort((a,b) => a.i - b.i);
+  const btn = t => `<button class="tooth-btn ${t.fdi===selFdi?'selected':''}" onclick="selectTooth('${t.fdi}')">
+    <span class="t-fdi">${t.fdi}</span><span class="t-code">${t.short}</span><span class="t-code">#${t.univ}</span>
+  </button>`;
+  document.getElementById('upperArch').innerHTML = q1.map(btn).join('') + '<div class="quad-split"></div>' + q2.map(btn).join('');
+  document.getElementById('lowerArch').innerHTML = q4.map(btn).join('') + '<div class="quad-split"></div>' + q3.map(btn).join('');
+  renderToothDetails();
+}
+function selectTooth(fdi) { selFdi = fdi; renderChart(); }
+function findToothByCode(val) {
+  const v = val.trim().replace('#','').toUpperCase();
+  if (!v) return;
+  const found = ALL_TEETH.find(t => t.fdi === v || t.univ === v);
+  if (found) {
+    if (found.type !== curDent) {
+      curDent = found.type;
+      document.getElementById('dentPermBtn').classList.toggle('active', curDent === 'permanent');
+      document.getElementById('dentDecBtn').classList.toggle('active', curDent === 'deciduous');
+    }
+    selFdi = found.fdi; renderChart();
+  }
+}
+function renderToothDetails() {
+  const t = ALL_TEETH.find(x => x.fdi === selFdi); if (!t) return;
+  document.getElementById('toothDetails').innerHTML = `
+    <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid var(--border)">
+      <h3 class="en" style="font-size:18px;color:var(--primary-dark)">${t.fullName}</h3>
+      <span class="badge b-subj">${t.type === 'permanent' ? 'Permanent Dentition' : 'Deciduous Dentition'}</span>
+    </div>
+    <div class="tooth-detail-grid">
+      <div class="td-box"><small>FDI (ISO 3950)</small><strong>${t.fdi}</strong></div>
+      <div class="td-box"><small>Universal Numbering</small><strong>#${t.univ}</strong></div>
+      <div class="td-box"><small>Palmer Notation</small><strong>${t.palmer}</strong></div>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px">
+      <div class="td-box"><small>عدد الجذور (Roots)</small><strong style="font-size:15px">${t.roots}</strong></div>
+      <div class="td-box"><small>متوسط عمر البزوغ (Eruption)</small><strong style="font-size:15px">${t.eruption}</strong></div>
+    </div>`;
+}
+
+// ==================== TIMERS & AUDIO ====================
+function beep(freq = 880, dur = 0.22) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.value = freq;
+    g.gain.setValueAtTime(0.15, ctx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+    o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + dur);
+  } catch {}
+}
+const CIRC = 2 * Math.PI * 94;
+
+// Pomodoro
+let pWork = 25*60, pBreak = 5*60, pLeft = 25*60, pIsBreak = false, pTimer = null;
+let pSessions = store.get('pomo_' + new Date().toISOString().slice(0,10), 0);
+function setPomo(w, b, btn) {
+  pWork = w*60; pBreak = b*60;
+  btn.parentElement.querySelectorAll('.pill').forEach(x => x.classList.remove('active'));
+  btn.classList.add('active'); resetPomo();
+}
+function updatePomoUI() {
+  const m = Math.floor(pLeft/60), s = pLeft%60;
+  document.getElementById('pomoTime').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  document.getElementById('pomoPhase').textContent = pIsBreak ? 'استراحة قصيرة' : 'جلسة تركيز';
+  const total = pIsBreak ? pBreak : pWork;
+  document.getElementById('pomoRing').style.strokeDashoffset = CIRC * (1 - pLeft / total);
+  document.getElementById('pomoSessions').textContent = `الجلسات اليوم: ${pSessions}`;
+}
+function togglePomo() {
+  if (pTimer) { clearInterval(pTimer); pTimer = null; document.getElementById('pomoStartBtn').textContent = 'استكمال'; return; }
+  document.getElementById('pomoStartBtn').textContent = 'إيقاف مؤقت';
+  pTimer = setInterval(() => {
+    pLeft--;
+    if (pLeft <= 0) {
+      beep(880, 0.35);
+      if (!pIsBreak) { pSessions++; store.set('pomo_' + new Date().toISOString().slice(0,10), pSessions); toast('انتهت جلسة التركيز! خذ استراحة.'); }
+      else { toast('انتهت الاستراحة! ابدأ الجلسة التالية.'); }
+      pIsBreak = !pIsBreak; pLeft = pIsBreak ? pBreak : pWork;
+    }
+    updatePomoUI();
+  }, 1000);
+}
+function resetPomo() {
+  clearInterval(pTimer); pTimer = null; pIsBreak = false; pLeft = pWork;
+  document.getElementById('pomoStartBtn').textContent = 'ابدأ'; updatePomoUI();
+}
+
+// Spotter
+let sTotalSec = 60, sLeft = 60, sMax = 10, sCur = 1, sTimer = null, sLogs = [];
+function updateSpotUI() {
+  const m = Math.floor(sLeft/60), s = sLeft%60;
+  document.getElementById('spotTime').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+  document.getElementById('spotStationLbl').textContent = `Station ${sCur} / ${sMax}`;
+  document.getElementById('spotRing').style.strokeDashoffset = CIRC * (1 - sLeft / sTotalSec);
+  document.getElementById('spotRing').style.stroke = sLeft <= 10 ? 'var(--danger)' : 'var(--teal)';
+}
+function toggleSpotter() {
+  if (sTimer) { clearInterval(sTimer); sTimer = null; document.getElementById('spotStartBtn').textContent = 'استكمال'; return; }
+  document.getElementById('spotStartBtn').textContent = 'إيقاف مؤقت';
+  document.getElementById('spotPhase').textContent = 'جاري الاختبار';
+  sTimer = setInterval(() => {
+    sLeft--;
+    if (sLeft === 10) beep(660, 0.12);
+    if (sLeft <= 0) nextSpotStation(true);
+    updateSpotUI();
+  }, 1000);
+}
+function nextSpotStation(auto = false) {
+  const ans = document.getElementById('spotAnswerInput').value.trim();
+  sLogs.push(`Station ${sCur}: ${ans || '(بدون إجابة)'}`);
+  document.getElementById('spotAnswerInput').value = '';
+  document.getElementById('spotLog').innerHTML = sLogs.map(l => `<div>• ${l}</div>`).join('');
+  if (sCur >= sMax) {
+    clearInterval(sTimer); sTimer = null; beep(1046, 0.45);
+    document.getElementById('spotPhase').textContent = 'انتهى الامتحان';
+    document.getElementById('spotStartBtn').textContent = 'ابدأ من جديد';
+    toast('اكتملت جميع محطات الـ Spotter!'); return;
+  }
+  if (auto) beep(920, 0.25);
+  sCur++; sLeft = sTotalSec; updateSpotUI();
+}
+function resetSpotter() {
+  clearInterval(sTimer); sTimer = null;
+  sTotalSec = parseInt(document.getElementById('spotSecSel').value);
+  sMax = parseInt(document.getElementById('spotCountSel').value);
+  sLeft = sTotalSec; sCur = 1; sLogs = [];
+  document.getElementById('spotLog').innerHTML = '';
+  document.getElementById('spotPhase').textContent = 'جاهز للبدء';
+  document.getElementById('spotStartBtn').textContent = 'ابدأ المحاكاة';
+  updateSpotUI();
+}
+
+// ==================== TERMINOLOGY ====================
+const TERMS = [
+  { w: 'Periodontitis', o: 'Greek', p: [['peri-','pre','around'],['odont','root','tooth'],['-itis','suf','inflammation']], en: 'Inflammation of the supporting tissues around the tooth causing attachment loss.', ar: 'التهاب الأنسجة الداعمة حول السن (PDL و Alveolar bone) مع فقدان للـ attachment.' },
+  { w: 'Amelogenesis', o: 'Greek / Old French', p: [['amelo-','root','enamel'],['-genesis','suf','formation/origin']], en: 'The process of enamel formation by ameloblasts.', ar: 'عملية تكوين طبقة المينا (Enamel) بواسطة خلايا الـ Ameloblasts.' },
+  { w: 'Odontoblast', o: 'Greek', p: [['odonto-','root','tooth'],['-blast','suf','immature/forming cell']], en: 'Specialized cell responsible for producing dentin.', ar: 'الخلية المسؤولة عن تكوين طبقة العاج (Dentin).' },
+  { w: 'Osteoclast', o: 'Greek', p: [['osteo-','root','bone'],['-clast','suf','to break/resorb']], en: 'Multinucleated cell that resorbs bone tissue.', ar: 'خلية متعددة الأنوية مسؤولة عن ارتشاف وتكسير العظم (Bone resorption).' },
+  { w: 'Gingivectomy', o: 'Latin + Greek', p: [['gingiv-','root','gum/gingiva'],['-ectomy','suf','surgical removal']], en: 'Surgical excision of gingival tissue.', ar: 'الاستئصال الجراحي لجزء من أنسجة اللثة (Gingiva).' },
+  { w: 'Periapical', o: 'Greek + Latin', p: [['peri-','pre','around'],['apic-','root','apex/tip'],['-al','suf','pertaining to']], en: 'Situated around the apex of a tooth root.', ar: 'المنطقة المحيطة بقمة جذر السن (Root apex).' },
+  { w: 'Endodontics', o: 'Greek', p: [['endo-','pre','inside/within'],['odont','root','tooth'],['-ics','suf','study/practice']], en: 'Branch of dentistry dealing with dental pulp and root canals.', ar: 'فرع طب الأسنان المختص بلب السن (Pulp) وقنوات الجذور.' },
+  { w: 'Hypercementosis', o: 'Greek + Latin', p: [['hyper-','pre','excessive'],['cement','root','cementum'],['-osis','suf','abnormal condition']], en: 'Excessive deposition of cementum on tooth roots.', ar: 'ترسب زائد غير طبيعي لطبقة الـ Cementum على جذر السن.' },
+  { w: 'Xerostomia', o: 'Greek', p: [['xero-','pre','dry'],['stom-','root','mouth'],['-ia','suf','condition']], en: 'Subjective sensation of dry mouth, often from reduced saliva.', ar: 'جفاف الفم الناتج غالباً عن نقص إفراز اللعاب.' },
+  { w: 'Sialadenitis', o: 'Greek', p: [['sial-','root','saliva'],['aden','root','gland'],['-itis','suf','inflammation']], en: 'Inflammation of a salivary gland.', ar: 'التهاب في إحدى الغدد اللعابية.' },
+  { w: 'Dysphagia', o: 'Greek', p: [['dys-','pre','difficult/painful'],['phag-','root','eat/swallow'],['-ia','suf','condition']], en: 'Difficulty or discomfort in swallowing.', ar: 'صعوبة في البلع.' },
+  { w: 'Leukoplakia', o: 'Greek', p: [['leuko-','pre','white'],['plak-','root','plate/patch'],['-ia','suf','condition']], en: 'White patch on oral mucosa that cannot be scraped off.', ar: 'بقعة بيضاء على الـ Oral mucosa لا يمكن إزالتها بالكشط.' },
+  { w: 'Malocclusion', o: 'Latin', p: [['mal-','pre','bad/abnormal'],['occlus-','root','to close'],['-ion','suf','process/state']], en: 'Abnormal alignment or contact between upper and lower teeth.', ar: 'إطباق غير طبيعي بين الأسنان العلوية والسفلية.' },
+  { w: 'Bifurcation', o: 'Latin', p: [['bi-','pre','two'],['furc-','root','fork/branch'],['-ation','suf','process/state']], en: 'Division of a tooth root trunk into two roots.', ar: 'انقسام جذع الجذر إلى جذرين (كما في Mandibular molars).' },
+  { w: 'Hyperplasia', o: 'Greek', p: [['hyper-','pre','excessive'],['-plasia','suf','growth/formation']], en: 'Increase in tissue size due to increased cell number.', ar: 'زيادة حجم النسيج نتيجة زيادة عدد الخلايا (وليس حجم الخلية الواحدة).' },
+  { w: 'Metaplasia', o: 'Greek', p: [['meta-','pre','change/beyond'],['-plasia','suf','formation']], en: 'Reversible replacement of one mature cell type by another.', ar: 'تحول عكسي لنوع خلية ناضجة إلى نوع آخر ناضج للتكيف مع إجهاد مزمن.' },
+  { w: 'Stomatitis', o: 'Greek', p: [['stomat-','root','mouth'],['-itis','suf','inflammation']], en: 'Inflammation of the mucous membrane of the mouth.', ar: 'التهاب الغشاء المخاطي المبطن للفم (Oral mucosa).' },
+  { w: 'Glossitis', o: 'Greek', p: [['gloss-','root','tongue'],['-itis','suf','inflammation']], en: 'Inflammation of the tongue.', ar: 'التهاب اللسان.' },
+  { w: 'Cheilitis', o: 'Greek', p: [['cheil-','root','lip'],['-itis','suf','inflammation']], en: 'Inflammation of the lips.', ar: 'التهاب الشفاه.' },
+  { w: 'Edentulous', o: 'Latin', p: [['e-','pre','without'],['dent-','root','tooth'],['-ulous','suf','characterized by']], en: 'Lacking teeth (partially or completely).', ar: 'فقدان الأسنان (جزئياً أو كلياً).' },
+  { w: 'Ankylosis', o: 'Greek', p: [['ankyl-','root','stiff/fused'],['-osis','suf','condition']], en: 'Fusion of cementum/dentin directly to alveolar bone with loss of PDL.', ar: 'التحام جذر السن مباشرة بعظم الفك مع اختفاء الـ PDL.' },
+  { w: 'Bacteremia', o: 'Greek', p: [['bacter-','root','bacteria'],['-emia','suf','in the blood']], en: 'Presence of viable bacteria in the bloodstream.', ar: 'وجود بكتيريا في مجرى الدم (قد يحدث مؤقتاً بعد إجراءات سنية).' },
+];
+
+function renderTerms() {
+  const q = document.getElementById('termSearch').value.trim().toLowerCase();
+  const hide = document.getElementById('hideMeaningChk').checked;
+  const list = TERMS.filter(t => !q || t.w.toLowerCase().includes(q) || t.en.toLowerCase().includes(q) || t.ar.includes(q) || t.p.some(x => x[0].toLowerCase().includes(q)));
+  document.getElementById('termsGrid').innerHTML = list.map(t => `
+    <div class="term-card">
+      <div class="term-head"><span class="term-word">${t.w}</span><span class="term-origin">${t.o}</span></div>
+      <div class="parts">${t.p.map(([txt,cls,mean]) => `<span class="part ${cls}">${txt} <small style="opacity:0.75">(${mean})</small></span>`).join('')}</div>
+      <div class="term-meaning ${hide?'blurred':''}" onclick="this.classList.toggle('revealed')">
+        <div class="ltr-text" style="font-size:12.5px;color:var(--text-muted);margin-bottom:4px">${t.en}</div>
+        <div>${t.ar}</div>
+      </div>
+    </div>`).join('') || '<div class="empty-state">لا توجد مصطلحات مطابقة.</div>';
+}
+
+// ==================== FLASHCARDS ====================
+const DEFAULT_CARDS = [
+  { s: 'Oral Histology', f: 'What is the approximate inorganic percentage of mature Enamel?', b: '~96% inorganic (hydroxyapatite crystals), making it the hardest tissue in the human body.' },
+  { s: 'Oral Histology', f: 'Why cannot Enamel regenerate after tooth eruption?', b: 'Because ameloblasts are lost (degenerated) after enamel formation is complete and the tooth erupts.' },
+  { s: 'Oral Histology', f: 'Which embryonic layer forms Dentin, Cementum, Pulp, and PDL?', b: 'Ectomesenchyme (derived from neural crest cells). Only Enamel is strictly ectodermal.' },
+  { s: 'Oral Histology', f: 'What is the narrowest region of the Periodontal Ligament (PDL)?', b: 'Around the middle/axis of rotation (fulcrum) of the root, giving the PDL an hourglass shape (~0.15–0.38 mm).' },
+  { s: 'Dental Morphology', f: 'What is the FDI notation for the Maxillary Right First Molar?', b: '16 (Universal: #3 | Palmer: 6┘).' },
+  { s: 'Dental Morphology', f: 'What is the Universal notation for the Mandibular Left Central Incisor?', b: '#24 (FDI: 31 | Palmer: ┌1).' },
+  { s: 'Dental Morphology', f: 'Which premolar typically has TWO roots (buccal and palatal)?', b: 'Maxillary First Premolar (14 & 24).' },
+  { s: 'Dental Morphology', f: 'What is the Cusp of Carabelli and where is it found?', b: 'A fifth (non-functional) supplemental cusp located on the mesiopalatal surface of the Maxillary First Molar (and primary maxillary 2nd molar).' },
+  { s: 'Periodontology', f: 'What is the main difference between Gingival Recession and a True Periodontal Pocket?', b: 'Recession = apical displacement of the gingival margin (exposed root). True pocket = pathological deepening of the gingival sulcus with apical migration of junctional epithelium & attachment loss.' },
+  { s: 'Periodontology', f: 'What is the normal probing depth of a clinically healthy gingival sulcus?', b: '1–3 mm, with no bleeding on probing (BOP).' },
+  { s: 'Anatomy', f: 'Through which foramen does the Mandibular nerve (V3) exit the skull?', b: 'Foramen ovale.' },
+  { s: 'Anatomy', f: 'Which nerve supplies general sensation to the anterior two-thirds of the tongue?', b: 'Lingual nerve (branch of V3). Taste to the same region is supplied by Chorda tympani (CN VII).' },
+  { s: 'Anatomy', f: 'Which tongue muscle is NOT innervated by the Hypoglossal nerve (CN XII)?', b: 'Palatoglossus (innervated by the Vagus nerve, CN X).' },
+  { s: 'Genetics', f: 'In Transcription, which direction does RNA polymerase synthesize mRNA?', b: '5′ → 3′ direction (reading the DNA template strand in the 3′ → 5′ direction).' },
+  { s: 'General Histology', f: 'What are the 4 basic tissue types in the human body?', b: 'Epithelial, Connective, Muscular, and Nervous tissue.' },
+];
+let userCards = store.get('flashcards', []);
+let fcList = [], fcIdx = 0, fcDoneCount = 0;
+
+function allCards() { return [...DEFAULT_CARDS, ...userCards]; }
+function initFlashcards() {
+  const subjs = ['All', ...new Set(allCards().map(c => c.s))];
+  document.getElementById('fcDeckSel').innerHTML = subjs.map(s => `<option value="${s}">${s === 'All' ? 'كل المواد' : s}</option>`).join('');
+  filterFlashcards();
+}
+function filterFlashcards() {
+  const d = document.getElementById('fcDeckSel').value;
+  fcList = allCards().filter(c => d === 'All' || c.s === d);
+  fcIdx = 0; renderCard();
+}
+function shuffleFlashcards() {
+  for (let i = fcList.length - 1; i > 0; i--) { const j = Math.floor(Math.random()*(i+1)); [fcList[i], fcList[j]] = [fcList[j], fcList[i]]; }
+  fcIdx = 0; renderCard(); toast('تم خلط البطاقات');
+}
+function renderCard() {
+  document.getElementById('fcCard').classList.remove('flipped');
+  if (!fcList.length) { document.getElementById('fcFront').textContent = 'لا توجد بطاقات في هذه المجموعة.'; return; }
+  const c = fcList[fcIdx];
+  document.getElementById('fcSubj').textContent = c.s;
+  document.getElementById('fcSubjBack').textContent = c.s;
+  document.getElementById('fcCount').textContent = `${fcIdx+1} / ${fcList.length}`;
+  document.getElementById('fcCountBack').textContent = `${fcIdx+1} / ${fcList.length}`;
+  document.getElementById('fcFront').textContent = c.f;
+  document.getElementById('fcBack').textContent = c.b;
+  document.getElementById('fcStats').textContent = `إجمالي البطاقات المراجعة في هذه الجلسة: ${fcDoneCount}`;
+}
+function flipCard() { document.getElementById('fcCard').classList.toggle('flipped'); }
+function rateCard(r) {
+  if (!fcList.length) return;
+  if (r === 'again') { const cur = fcList.splice(fcIdx, 1)[0]; fcList.push(cur); fcIdx = fcIdx % fcList.length; }
+  else { fcDoneCount++; fcIdx = (fcIdx + 1) % fcList.length; }
+  renderCard();
+}
+function openAddCardModal() { document.getElementById('addCardModal').classList.add('show'); }
+function addFlashcard() {
+  const s = document.getElementById('acSubj').value.trim() || 'General';
+  const f = document.getElementById('acFront').value.trim();
+  const b = document.getElementById('acBack').value.trim();
+  if (!f || !b) return toast('اكتب السؤال والإجابة');
+  userCards.push({ s, f, b }); store.set('flashcards', userCards);
+  document.getElementById('acFront').value = ''; document.getElementById('acBack').value = '';
+  closeModal('addCardModal'); initFlashcards(); toast('تمت إضافة البطاقة');
+}
+function exportAnkiTSV() {
+  const clean = str => str.replace(/\t/g,' ').replace(/\r?\n/g,'<br>');
+  const rows = allCards().map(c => `${clean(c.f)}\t${clean(c.b)}\t${clean(c.s.replace(/\s+/g,'_'))}`);
+  const blob = new Blob([rows.join('\n')], { type: 'text/tab-separated-values;charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'mmdp10_anki_deck.tsv'; a.click(); toast('تم تنزيل ملف Anki (.tsv)');
+}
+
+// Blurting Timer
+let bLeft = 300, bTimer = null;
+function toggleBlurtTimer() {
+  if (bTimer) { clearInterval(bTimer); bTimer = null; document.getElementById('blurtBtn').textContent = 'استكمال'; return; }
+  if (bLeft <= 0) bLeft = 300;
+  document.getElementById('blurtBtn').textContent = 'إيقاف';
+  bTimer = setInterval(() => {
+    bLeft--;
+    const m = Math.floor(bLeft/60), s = bLeft%60;
+    document.getElementById('blurtTimerLbl').textContent = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    if (bLeft <= 0) { clearInterval(bTimer); bTimer = null; beep(880, 0.4); document.getElementById('blurtBtn').textContent = 'ابدأ 5 دقائق'; toast('انتهى وقت الاسترجاع الحر!'); }
+  }, 1000);
+}
+function copyBlurt() { navigator.clipboard?.writeText(document.getElementById('blurtArea').value); toast('تم النسخ'); }
+function clearBlurt() { document.getElementById('blurtArea').value = ''; localStorage.removeItem('mmdp_blurt'); }
+
+// Init
+applyTheme(store.get('theme', 'light'));
+initCountdown();
+initLibraryFilters();
+renderDashboard();
+renderChart();
+renderTerms();
+initFlashcards();
+updatePomoUI();
+updateSpotUI();
+document.getElementById('blurtArea').value = localStorage.getItem('mmdp_blurt') || '';
+</script>
+</body>
+</html>
