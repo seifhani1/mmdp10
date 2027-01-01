@@ -669,6 +669,29 @@
     .q-card, .sum-reader { padding: 16px; }
     .q-stem { font-size: 1.02rem; }
   }
+
+  /* v12 additions */
+  details > summary::-webkit-details-marker { display: none; }
+  .search-trigger {
+    margin: 10px 10px 2px; padding: 8px 11px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong); background: var(--surface-2);
+    color: var(--text-soft); font-size: 12.5px; font-weight: 600;
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .search-trigger:hover { border-color: var(--primary); color: var(--text); }
+  .kbd-hint {
+    font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 4px;
+    background: var(--surface); border: 1px solid var(--border); color: var(--text-soft);
+  }
+  .streak-banner {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 12px 16px; margin-bottom: 16px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow-sm);
+  }
+  @media (max-width: 720px) {
+    .v12-two-col, .v12-three-col { grid-template-columns: 1fr !important; }
+  }
 </style>
 </head>
 <body>
@@ -682,6 +705,7 @@
     <strong style="font-size:14.5px;">MMDP10 Study Hub</strong>
   </div>
   <div style="display:flex;gap:6px;align-items:center;">
+    <button class="btn btn-sm btn-outline" onclick="openGlobalSearch()" aria-label="Search">&#128269;</button>
     <button class="btn btn-sm btn-outline" onclick="openAccountModal()" id="mobileAcctBtn">Guest</button>
     <button class="btn btn-sm btn-outline" onclick="toggleMode()" id="mobileThemeBtn">Dark</button>
   </div>
@@ -696,6 +720,10 @@
         <p>Level 1 &bull; Dentistry 26/27</p>
       </div>
     </div>
+    <button class="search-trigger" onclick="openGlobalSearch()" title="Search questions & summaries">
+      <span>&#128269; Search bank&hellip;</span>
+      <span class="kbd-hint">Ctrl K</span>
+    </button>
     <nav class="nav">
       <button class="nav-btn active" data-view="dashboard" onclick="navigate('dashboard')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
@@ -714,7 +742,7 @@
       <button class="nav-btn" data-view="lab" onclick="navigate('lab')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 3h6"/><path d="M10 3v6l-4.5 8.2A2 2 0 0 0 7.2 20h9.6a2 2 0 0 0 1.7-2.8L14 9V3"/></svg>
         Study Lab
-        <span class="nav-badge">9</span>
+        <span class="nav-badge">13</span>
       </button>
       <button class="nav-btn" data-view="settings" onclick="navigate('settings')">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -722,6 +750,13 @@
       </button>
     </nav>
     <div class="sidebar-footer">
+      <div>
+        <div class="mini-progress-label">
+          <span id="sideStreakLbl">Today&apos;s Goal</span>
+          <span id="sideGoalLbl">0/20</span>
+        </div>
+        <div class="bar-track" style="margin-top:4px;"><div class="bar-fill success" id="sideGoalBar" style="width:0%"></div></div>
+      </div>
       <div>
         <div class="mini-progress-label">
           <span>Bank Completed</span>
@@ -771,7 +806,7 @@ function defaultTheme() {
 }
 
 function defaultPrefs() {
-  return { minutesPerQ: 1, showShortcuts: true, autoExpandWrong: true };
+  return { minutesPerQ: 1, showShortcuts: true, autoExpandWrong: true, dailyGoal: 20 };
 }
 
 function defaultCountdowns() {
@@ -796,7 +831,11 @@ function defaultState() {
     notes: [],
     pomoCount: 0,
     matchBest: {},
-    drillBest: 0
+    drillBest: 0,
+    streak: 0,
+    lastStudyDate: "",
+    dailyCount: 0,
+    dailyDate: ""
   };
 }
 
@@ -812,7 +851,7 @@ function hashPin(pin) {
 
 function loadProfiles() {
   try {
-    const raw = localStorage.getItem(PROFILES_KEY);
+    const raw = safeGet(PROFILES_KEY);
     if (raw) {
       const arr = JSON.parse(raw);
       if (Array.isArray(arr) && arr.length) return arr;
@@ -822,12 +861,12 @@ function loadProfiles() {
 }
 
 function saveProfiles() {
-  try { localStorage.setItem(PROFILES_KEY, JSON.stringify(profiles)); } catch (e) {}
+  return safeSet(PROFILES_KEY, JSON.stringify(profiles));
 }
 
 function loadProfileData(pid) {
   try {
-    const raw = localStorage.getItem(DATA_PREFIX + pid);
+    const raw = safeGet(DATA_PREFIX + pid);
     if (raw) {
       const parsed = JSON.parse(raw);
       const base = defaultState();
@@ -840,13 +879,13 @@ function loadProfileData(pid) {
     }
     // Migrate v2 data into guest seamlessly if present
     if (pid === "guest") {
-      const oldRaw = localStorage.getItem(OLD_V2_KEY);
+      const oldRaw = safeGet(OLD_V2_KEY);
       if (oldRaw) {
         const old = JSON.parse(oldRaw);
         const migrated = Object.assign(defaultState(), old);
-        const oldTheme = localStorage.getItem("mmdp10_theme");
+        const oldTheme = safeGet("mmdp10_theme");
         if (oldTheme === "dark") migrated.theme.mode = "dark";
-        localStorage.setItem(DATA_PREFIX + "guest", JSON.stringify(migrated));
+        safeSet(DATA_PREFIX + "guest", JSON.stringify(migrated));
         return migrated;
       }
     }
@@ -855,7 +894,7 @@ function loadProfileData(pid) {
 }
 
 let profiles = loadProfiles();
-let activeProfileId = localStorage.getItem(ACTIVE_KEY) || "guest";
+let activeProfileId = safeGet(ACTIVE_KEY) || "guest";
 if (!profiles.find(p => p.id === activeProfileId)) activeProfileId = "guest";
 let state = loadProfileData(activeProfileId);
 
@@ -1282,7 +1321,7 @@ function updateSidebarStats() {
   const qEl = document.getElementById("navQCount");
   const sEl = document.getElementById("navSCount");
   if (qEl) qEl.textContent = all.length;
-  if (sEl) sEl.textContent = `${Object.keys(state.studiedSummaries).length}/${BUILTIN_SUMMARIES.length}`;
+  if (sEl) sEl.textContent = `${getStudiedCount()}/${BUILTIN_SUMMARIES.length}`;
   const sp = document.getElementById("sideProgPct");
   const sb = document.getElementById("sideProgBar");
   if (sp) sp.textContent = `${pct}%`;
@@ -1293,7 +1332,12 @@ function updateSidebarStats() {
   const an = document.getElementById("sideAcctName");
   const as = document.getElementById("sideAcctSub");
   const mb = document.getElementById("mobileAcctBtn");
-  if (av) { av.textContent = initials(p.name); av.style.background = p.color || "#00557f"; }
+  if (av) { const bg = p.color || "#00557f"; av.textContent = initials(p.name); av.style.background = bg; av.style.color = avatarTextColor(bg); }
+  const tCnt = getTodayCount(), dGoal = (state.prefs && state.prefs.dailyGoal) || 20, strk = getActiveStreak();
+  const sLbl = document.getElementById("sideStreakLbl"), gLbl = document.getElementById("sideGoalLbl"), gBar = document.getElementById("sideGoalBar");
+  if (sLbl) sLbl.textContent = strk > 0 ? `🔥 ${strk}-day streak` : "Today's Goal";
+  if (gLbl) gLbl.textContent = `${tCnt}/${dGoal}`;
+  if (gBar) gBar.style.width = `${Math.min(100, Math.round((tCnt / dGoal) * 100))}%`;
   if (an) an.textContent = p.name;
   if (as) as.textContent = p.isGuest ? "Guest • Create optional account" : "Local profile • Switch";
   if (mb) mb.textContent = p.name.length > 10 ? p.name.slice(0, 9) + "…" : p.name;
@@ -1336,7 +1380,7 @@ function applyHashRoute(initial) {
       }, 30);
     }
   } else if (first === "lab") {
-    const validLabs = ["teeth","match","bpe","dna","pk","ergo","pomo","countdown","notes"];
+    const validLabs = ["teeth","match","bpe","dna","pk","ergo","nerves","caries","eruption","mucosa","pomo","countdown","notes"];
     if (parts[1] && validLabs.includes(parts[1])) {
       labTab = parts[1];
       if (labTab === "match" && !matchGame.left.length) initMatch("stains");
@@ -1352,10 +1396,8 @@ function applyHashRoute(initial) {
 
 function navigate(view, opts) {
   if (currentView === "arena" && activeSession && !activeSession.finished && view !== "arena") {
-    if (!confirm("Leave the active session? Tutor-mode answers are already saved; unsubmitted Exam-mode answers will be lost.")) return;
-    stopTimer();
-    activeSession = null;
-    document.body.classList.remove("focus-mode");
+    guardActiveSessionThen(() => navigate(view, opts));
+    return;
   }
   if (view !== "arena") document.body.classList.remove("focus-mode");
   currentView = view;
@@ -1391,7 +1433,12 @@ function renderDashboard() {
   const wrong = answered.filter(q => state.progress[q.id].status === "wrong");
   const flagged = all.filter(q => state.flagged[q.id]);
   const acc = answered.length ? Math.round((correct.length / answered.length) * 100) : null;
-  const studiedCount = Object.keys(state.studiedSummaries).length;
+  const studiedCount = getStudiedCount();
+  const dueCount = getDueQuestions().length;
+  const todayCnt = getTodayCount();
+  const dailyGoal = (state.prefs && state.prefs.dailyGoal) || 20;
+  const goalPct = Math.min(100, Math.round((todayCnt / dailyGoal) * 100));
+  const streak = getActiveStreak();
   const accClass = acc === null ? "" : acc >= 80 ? "color:var(--success)" : acc >= 60 ? "color:var(--primary)" : "color:var(--danger)";
   const prof = getActiveProfile();
 
@@ -1443,6 +1490,7 @@ function renderDashboard() {
   const spotImgCnt = spotQs.filter(q => !!getQuestionImage(q)).length;
   const sapCnt = all.filter(q => q.type === "SAP").length;
   const sapExamCnt = all.filter(q => q.type === "SAP" && q.sourceGroup === "MMDP10 Exams").length;
+  const formCnt = all.filter(q => q.source === "Formative MCQ 2026").length;
 
   return `
     <div class="page-head">
@@ -1451,8 +1499,23 @@ function renderDashboard() {
         <p>${all.length} interactive questions (${examCnt} MMDP10 Exams &bull; ${sumCnt} Summaries) and ${BUILTIN_SUMMARIES.length} complete study guides.</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="btn btn-outline" onclick="openGlobalSearch()">&#128269; Search (Ctrl+K)</button>
         <button class="btn btn-outline" onclick="navigate('lab')">Open Study Lab</button>
         <button class="btn btn-primary" onclick="navigate('builder')">Build Custom Quiz</button>
+      </div>
+    </div>
+
+    <div class="streak-banner">
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <div>
+          <strong style="font-size:1.05rem;">${streak > 0 ? `&#128293; ${streak}-Day Study Streak` : "Start Your Streak Today"}</strong>
+          <div style="font-size:12px;color:var(--text-soft);">Today: <strong>${todayCnt} / ${dailyGoal}</strong> questions ${todayCnt >= dailyGoal ? "&mdash; <span style='color:var(--success);font-weight:700;'>Goal reached!</span>" : ""}</div>
+        </div>
+        <div style="width:150px;"><div class="bar-track"><div class="bar-fill success" style="width:${goalPct}%"></div></div></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+        <button class="btn btn-sm ${dueCount ? "btn-primary" : "btn-outline"}" onclick="quickLaunchPreset('due')" ${dueCount ? "" : "disabled"}>Due for Review (${dueCount})</button>
+        <button class="btn btn-sm btn-ghost" onclick="navigate('lab');setLabTab('countdown');">Pace &amp; Countdowns</button>
       </div>
     </div>
 
@@ -1489,7 +1552,7 @@ function renderDashboard() {
         <span>Re-test every question you got wrong</span>
       </button>
       <button class="quick-card teal" onclick="quickLaunchPreset('formative')">
-        <strong>MMDP10 Formative Sim (67 Qs)</strong>
+        <strong>MMDP10 Formative Sim (${formCnt} Qs)</strong>
         <span>Official exam bank &bull; choose Tutor or Exam</span>
       </button>
       <button class="quick-card purple" onclick="quickLaunchPreset('summaries')">
@@ -1659,6 +1722,8 @@ function quickLaunchPreset(preset) {
   let title = "Start Quiz";
   if (preset === "mixed") {
     builder.types = ["MCQ"]; builder.mode = "tutor"; builder.count = 15; title = "Quick Mixed Drill";
+  } else if (preset === "due") {
+    builder.status = "Due"; builder.mode = "tutor"; builder.count = 999; title = "Due for Spaced Review (Leitner)";
   } else if (preset === "wrong") {
     builder.status = "Incorrect"; builder.mode = "tutor"; builder.count = 999; title = "Mistakes Notebook";
   } else if (preset === "flagged") {
@@ -1730,6 +1795,7 @@ function getFilteredPool() {
     const p = state.progress[q.id];
     if (builder.status === "Unanswered" && p) return false;
     if (builder.status === "Incorrect" && (!p || p.status !== "wrong")) return false;
+    if (builder.status === "Due" && !isQuestionDue(q.id)) return false;
     if (builder.status === "Flagged" && !state.flagged[q.id]) return false;
     if (builder.status === "Answered" && !p) return false;
     return true;
@@ -1864,7 +1930,7 @@ function renderBuilder() {
   };
 
   const types = ALL_QUESTION_TYPES;
-  const statuses = ["All", "Unanswered", "Incorrect", "Flagged", "Answered"];
+  const statuses = ["All", "Unanswered", "Incorrect", "Due", "Flagged", "Answered"];
   const selSubjs = getSelectedSubjects(subjects);
   const isAllSubj = subjects.length > 0 && selSubjs.length === subjects.length;
   const isNoneSubj = selSubjs.length === 0;
@@ -2071,7 +2137,7 @@ function startSession() {
     if (builder.shuffleOpt && (copy.type === "MCQ" || copy.type === "Spotter") && Array.isArray(copy.options) && copy.options.length > 0) {
       const idxs = shuffle(copy.options.map((_, i) => i));
       copy.options = idxs.map(i => q.options[i]);
-      copy.optionNotes = idxs.map(i => q.optionNotes[i]);
+      copy.optionNotes = Array.isArray(q.optionNotes) ? idxs.map(i => q.optionNotes[i]) : copy.options.map((_, i) => i === idxs.indexOf(q.answer) ? "Correct." : "Incorrect.");
       copy.answer = idxs.indexOf(q.answer);
       if (Array.isArray(q.multiCorrect)) copy.multiCorrect = q.multiCorrect.map(i => idxs.indexOf(i));
     }
@@ -2245,6 +2311,7 @@ function renderArena() {
         <div class="arena-controls">
           <span class="timer-pill ${isLow ? "low" : ""}" id="timerDisplay">${timerVal}</span>
           <button class="btn btn-sm ${isFlagged ? "btn-warn" : "btn-outline"}" onclick="toggleFlag('${esc(q.id)}')">${isFlagged ? "Flagged" : "Flag"}</button>
+          <button class="btn btn-sm btn-outline" title="Pin to Scratchpad" onclick="pinQuestionToNotes('${esc(q.id)}')">Pin Note</button>
           <button class="btn btn-sm btn-outline" onclick="activeSession.showNav=!activeSession.showNav;render();">Grid (${answeredCount}/${s.questions.length})</button>
           <button class="btn btn-sm btn-outline" onclick="toggleFocusMode()">${isFocus ? "Exit Focus" : "Focus"}</button>
           <button class="btn btn-sm btn-danger-outline" onclick="confirmFinish()">End</button>
@@ -2266,7 +2333,7 @@ function renderArena() {
 
       <div class="arena-footer">
         <button class="btn btn-outline" onclick="step(-1)" ${s.index === 0 ? "disabled" : ""}>&larr; Previous</button>
-        ${state.prefs.showShortcuts ? `<span class="shortcut-hint">A–E / 1–5 select &bull; Right-click or &times; strike &bull; F flag &bull; Enter next</span>` : `<span></span>`}
+        ${state.prefs.showShortcuts ? `<span class="shortcut-hint">A–E / 1–5 select &bull; &larr;/&rarr; move &bull; Space reveal SAP &bull; F flag &bull; Ctrl+K search</span>` : `<span></span>`}
         ${isLast
           ? `<button class="btn btn-primary" onclick="confirmFinish()">Finish &amp; View Report</button>`
           : `<button class="btn btn-primary" onclick="step(1)">Next &rarr;</button>`}
@@ -2352,10 +2419,14 @@ function toggleFlag(qid) {
   if (state.flagged[qid]) delete state.flagged[qid]; else state.flagged[qid] = true;
   saveState(); render();
 }
-function recordProgress(qid, status, lastChoice) {
-  const prev = state.progress[qid] || { attempts: 0 };
-  state.progress[qid] = { status, attempts: prev.attempts + 1, lastChoice, updatedAt: Date.now() };
-  saveState();
+function recordProgress(qid, status, lastChoice, skipSave) {
+  const prev = state.progress[qid] || { attempts: 0, box: 0 };
+  const box = status === "correct" ? Math.min(5, (prev.box || 0) + 1) : 1;
+  const now = Date.now();
+  const nextReviewAt = status === "correct" ? (now + LEITNER_DAYS[box] * 86400000) : now;
+  state.progress[qid] = { status, attempts: prev.attempts + 1, lastChoice, box, nextReviewAt, updatedAt: now };
+  touchDailyStreak();
+  if (!skipSave) saveState();
 }
 function step(delta) {
   const s = activeSession;
@@ -2373,7 +2444,15 @@ function confirmFinish() {
     if (a === undefined) return true;
     return isRecallQuestion(q) ? !hasRecallInput(a) : false;
   }).length;
-  if (unanswered > 0 && !confirm(`You still have ${unanswered} unanswered question(s). Submit and view your score report?`)) return;
+  if (unanswered > 0) {
+    openConfirmModal({
+      title: "Submit Unfinished Session?",
+      message: `You still have ${unanswered} unanswered question(s). Submit and view your score report anyway?`,
+      confirmText: "Submit & View Report",
+      onConfirm: () => finishSession()
+    });
+    return;
+  }
   finishSession();
 }
 
@@ -2388,17 +2467,18 @@ function finishSession() {
   s.questions.forEach((q, i) => {
     const a = s.answers[i];
     if (isRecallQuestion(q)) {
-      if (a && a.grade) { gradedTotal++; if (a.grade === "correct") score++; if (s.mode === "exam") recordProgress(q.id, a.grade, "sap"); }
+      if (a && a.grade) { gradedTotal++; if (a.grade === "correct") score++; if (s.mode === "exam") recordProgress(q.id, a.grade, "sap", true); }
     } else {
       gradedTotal++;
-      if (a !== undefined) { const ok = isCorrectChoice(q, a); if (ok) score++; if (s.mode === "exam") recordProgress(q.id, ok ? "correct" : "wrong", a); }
+      if (a !== undefined) { const ok = isCorrectChoice(q, a); if (ok) score++; if (s.mode === "exam") recordProgress(q.id, ok ? "correct" : "wrong", a, true); }
     }
   });
   const denom = gradedTotal || s.questions.length;
   const pct = Math.round((score / denom) * 100);
   s.score = score; s.gradedTotal = denom; s.pct = pct;
+  s.sessionId = Date.now();
 
-  state.sessions.unshift({ date: Date.now(), mode: s.mode, score, total: denom, pct, durationSec: s.elapsedSeconds });
+  state.sessions.unshift({ id: s.sessionId, date: s.sessionId, mode: s.mode, score, total: denom, pct, durationSec: s.elapsedSeconds });
   state.sessions = state.sessions.slice(0, 40);
   saveState();
   reportFilter = "all";
@@ -2514,6 +2594,10 @@ function gradeSapReport(i, grade) {
     else { gt++; if (a !== undefined && isCorrectChoice(qq, a)) score++; }
   });
   s.score = score; s.gradedTotal = gt || s.questions.length; s.pct = Math.round((score / s.gradedTotal) * 100);
+  if (Array.isArray(state.sessions) && state.sessions.length) {
+    const rec = s.sessionId ? state.sessions.find(x => x.id === s.sessionId || x.date === s.sessionId) : state.sessions[0];
+    if (rec) { rec.score = s.score; rec.total = s.gradedTotal; rec.pct = s.pct; saveState(); }
+  }
   render();
 }
 
@@ -2546,7 +2630,7 @@ function renderSummaries() {
 
   const active = filtered.find(s => s.id === selectedSummaryId) || filtered[0] || null;
   if (active) selectedSummaryId = active.id;
-  const studiedCount = Object.keys(state.studiedSummaries).length;
+  const studiedCount = getStudiedCount();
   const allQs = getAllQuestions();
   const activeSubjAll = active ? allQs.filter(q => q.subject === active.subject).length : 0;
   const activeSubjSum = active ? allQs.filter(q => q.subject === active.subject && q.sourceGroup === "Summaries").length : 0;
@@ -2870,6 +2954,10 @@ function renderLab() {
     ["teeth", "Tooth Numbering"],
     ["match", "Match-the-Pair (12)"],
     ["bpe", "BPE & Perio Sim"],
+    ["nerves", "Cranial Nerves"],
+    ["caries", "Stephan & DBOH"],
+    ["eruption", "Eruption Timeline"],
+    ["mucosa", "Mucosa & Drugs"],
     ["dna", "DNA → Protein"],
     ["pk", "Pharmaco Calc"],
     ["ergo", "Clock & PPE"],
@@ -2881,6 +2969,10 @@ function renderLab() {
   if (labTab === "teeth") content = renderToothLab();
   else if (labTab === "match") content = renderMatchGame();
   else if (labTab === "bpe") content = renderBpeLab();
+  else if (labTab === "nerves") content = renderNervesLab();
+  else if (labTab === "caries") content = renderCariesLab();
+  else if (labTab === "eruption") content = renderEruptionLab();
+  else if (labTab === "mucosa") content = renderMucosaLab();
   else if (labTab === "dna") content = renderDnaLab();
   else if (labTab === "pk") content = renderPkLab();
   else if (labTab === "ergo") content = renderErgoLab();
@@ -2892,7 +2984,7 @@ function renderLab() {
     <div class="page-head">
       <div>
         <h2>Interactive Study Lab</h2>
-        <p>Interactive dental drills: Tooth Numbering, 12 Match Packs, BPE &amp; Perio Sim, DNA &rarr; Protein Workbench, Pharmaco Calc, Clock &amp; PPE Sorter, Focus Timer, Countdowns &amp; Scratchpad.</p>
+        <p>13 interactive dental tools: Tooth Numbering, 12 Match Packs, BPE Sim, Cranial Nerves, Stephan Curve &amp; DBOH, Eruption Timeline, Mucosa &amp; Drug Checker, DNA Workbench, Pharmaco Calc, Clock &amp; PPE, Focus Timer, Countdowns &amp; Scratchpad.</p>
       </div>
     </div>
     <div class="lab-tabs">
@@ -3143,6 +3235,7 @@ function togglePomo() {
           toast("Break over — ready for the next block!");
           pomo.phase = "focus"; pomo.secondsLeft = pomo.focusMin * 60;
         }
+        if (currentView === "lab" && labTab === "pomo") { render(); return; }
       }
       const el = document.getElementById("pomoClock");
       if (el) el.textContent = fmtTime(pomo.secondsLeft);
@@ -3317,6 +3410,7 @@ function renderBpeLab() {
     </div>`;
 }
 function pickBpeDrill(opt) {
+  if (bpeState.picked !== null) return;
   const d = BPE_DRILLS[bpeState.drillIdx % BPE_DRILLS.length];
   bpeState.picked = opt;
   bpeState.attempts++;
@@ -3418,9 +3512,12 @@ function renderDnaLab() {
 }
 function newDnaDrill() {
   const bases = ["A","T","G","C"];
-  let mid = "";
-  for (let i = 0; i < 6; i++) mid += bases[Math.floor(Math.random() * 4)];
   const stops = ["ATT","ATC","ACT"];
+  let mid = "";
+  do {
+    mid = "";
+    for (let i = 0; i < 6; i++) mid += bases[Math.floor(Math.random() * 4)];
+  } while (stops.includes(mid.slice(0, 3)) || stops.includes(mid.slice(3, 6)));
   dnaState.drillSeq = "TAC" + mid + stops[Math.floor(Math.random() * 3)];
   dnaState.drillAns = "";
   dnaState.drillChecked = false;
@@ -3709,114 +3806,1202 @@ function renderPomo() {
   `;
 }
 
-/* Countdowns & Readiness */
+
+
+/* ==================== LAB 7: CRANIAL NERVES & LESION SIMULATOR ==================== */
+const CN_DATA = [
+  {
+    id: "V1", name: "CN V1 — Ophthalmic Nerve", type: "Pure Sensory", foramen: "Superior Orbital Fissure (SOF)",
+    branches: "Lacrimal, Frontal (supraorbital/supratrochlear), Nasociliary",
+    supply: "Forehead, scalp to vertex, upper eyelid, cornea (afferent corneal reflex), dorsum & tip of nose, frontal/ethmoid/sphenoid sinuses.",
+    dental: "No teeth supplied. Remember 'Standing Room Only': V1 = SOF, V2 = Rotundum, V3 = Ovale.",
+    lesion: "Loss of corneal reflex (afferent) and sensation over forehead/upper eyelid."
+  },
+  {
+    id: "V2", name: "CN V2 — Maxillary Nerve", type: "Pure Sensory", foramen: "Foramen Rotundum",
+    branches: "Zygomatic, Infraorbital (ASA, MSA), PSA, Greater & Lesser Palatine, Nasopalatine",
+    supply: "ALL maxillary teeth & gingiva, hard & soft palate, maxillary sinus, lower eyelid, cheek, upper lip, lateral nose.",
+    dental: "ASA (1–3), MSA (4–5 + MB root of 6), PSA (6–8 except MB root of 6). Palatal gingiva: Nasopalatine (ant) & Greater Palatine (post).",
+    lesion: "Numbness of midface, upper lip, palate, and ipsilateral maxillary teeth."
+  },
+  {
+    id: "V3", name: "CN V3 — Mandibular Nerve", type: "Mixed (Sensory + Motor)", foramen: "Foramen Ovale",
+    branches: "Motor: Masseteric, Deep temporal, Pterygoid, Mylohyoid. Sensory: IAN, Lingual, Buccal, Auriculotemporal",
+    supply: "Motor: ALL muscles of mastication (masseter, temporalis, med/lat pterygoids), mylohyoid, ant. digastric, tensor veli palatini, tensor tympani. Sensory: ALL mandibular teeth, general sensation to ant. 2/3 tongue, lower lip, chin, buccal mucosa/gingiva of molars.",
+    dental: "Largest & ONLY mixed division of CN V. Buccal nerve = sensory ONLY (buccinator motor is CN VII!). Lingual nerve carries general sensation (ant 2/3 tongue) + hitchhiking taste from CN VII.",
+    lesion: "Jaw deviates TOWARD the lesion side on opening (unopposed healthy lateral pterygoid). Loss of lower lip/chin/mandibular teeth sensation."
+  },
+  {
+    id: "VII", name: "CN VII — Facial Nerve", type: "Mixed (Motor + Taste + Parasymp)", foramen: "Internal Acoustic Meatus → Stylomastoid Foramen",
+    branches: "5 motor: Temporal, Zygomatic, Buccal, Marginal mandibular, Cervical. Also Chorda tympani, Greater petrosal, Nerve to stapedius.",
+    supply: "Motor: ALL muscles of facial expression (incl. buccinator, orbicularis oris/oculi, platysma), stapedius, stylohyoid, post. digastric. Taste: ant. 2/3 tongue. Secretomotor: submandibular, sublingual & lacrimal glands.",
+    dental: "Parotid gland is traversed by CN VII, NOT innervated by it (parotid = CN IX). Buccinator keeps food between teeth during chewing.",
+    lesion: "Bell's palsy (LMN): cannot close eye (efferent corneal reflex lost), drooping mouth corner, food pools in cheek vestibule, loss of forehead wrinkles, hyperacusis (stapedius)."
+  },
+  {
+    id: "IX", name: "CN IX — Glossopharyngeal Nerve", type: "Mixed (Motor + Sensory + Parasymp)", foramen: "Jugular Foramen",
+    branches: "Tympanic (→ lesser petrosal → otic ganglion), Lingual, Pharyngeal, Tonsillar, Carotid sinus, Muscular to stylopharyngeus",
+    supply: "Motor: ONLY stylopharyngeus. Taste & general sensation: post. 1/3 tongue. Sensory: oropharynx (afferent gag reflex). Secretomotor: PAROTID gland.",
+    dental: "Classic EXCEPT rule: All pharynx muscles = pharyngeal plexus EXCEPT stylopharyngeus (CN IX). Parotid secretomotor = CN IX via auriculotemporal (V3).",
+    lesion: "Loss of afferent gag reflex, loss of taste/sensation on posterior 1/3 of tongue, mild dysphagia."
+  },
+  {
+    id: "X", name: "CN X — Vagus Nerve", type: "Mixed", foramen: "Jugular Foramen",
+    branches: "Pharyngeal, Superior laryngeal, Recurrent laryngeal",
+    supply: "Motor: pharynx (via pharyngeal plexus), ALL soft palate muscles (except tensor veli palatini), palatoglossus (tongue), larynx. Efferent gag reflex.",
+    dental: "Classic EXCEPT rules: Palatoglossus is the ONLY tongue muscle NOT by CN XII (CN X). Tensor veli palatini is the ONLY palate muscle NOT by CN X (CN V3).",
+    lesion: "Uvula deviates AWAY from the lesion side (healthy side pulls it up). Hoarseness, dysphagia, absent efferent gag reflex."
+  },
+  {
+    id: "XII", name: "CN XII — Hypoglossal Nerve", type: "Pure Motor", foramen: "Hypoglossal Canal",
+    branches: "Muscular branches to intrinsic & extrinsic tongue muscles",
+    supply: "ALL intrinsic & extrinsic muscles of the tongue (genioglossus, hyoglossus, styloglossus) EXCEPT palatoglossus (CN X).",
+    dental: "Genioglossus originates from SUPERIOR genial tubercles and protrudes the tongue forward & slightly to the opposite side.",
+    lesion: "Protruded tongue deviates TOWARD the lesion side ('licks the lesion') due to unopposed healthy genioglossus."
+  }
+];
+
+const CN_LESIONS = [
+  { id: "l-xii", prompt: "Patient protrudes the tongue and it deviates to the LEFT. Which nerve is injured?", ans: "Left CN XII", opts: ["Left CN XII", "Right CN XII", "Left CN V3", "Left CN VII"], visual: "tongue-left", explain: "Genioglossus pushes the tongue forward and contralaterally. In a LEFT CN XII lesion, the intact RIGHT genioglossus pushes the tongue toward the weak LEFT side ('licks the lesion')." },
+  { id: "l-v3", prompt: "On opening the mouth widely, the mandible deviates to the RIGHT. Which nerve is injured?", ans: "Right CN V3", opts: ["Left CN V3", "Right CN V3", "Right CN VII", "Right CN XII"], visual: "jaw-right", explain: "Lateral pterygoid protrudes the condyle forward/medially to depress the mandible. A RIGHT CN V3 lesion leaves the healthy LEFT lateral pterygoid unopposed, pushing the chin to the RIGHT." },
+  { id: "l-x", prompt: "Patient says 'Ahhh' and the uvula pulls UP and to the RIGHT. Which nerve is damaged?", ans: "Left CN X", opts: ["Right CN X", "Left CN X", "Left CN IX", "Right CN XII"], visual: "uvula-right", explain: "Levator veli palatini (CN X) elevates the soft palate. In a LEFT CN X lesion, the intact RIGHT side pulls the uvula AWAY from the lesion (to the right)." },
+  { id: "l-vii", prompt: "Food repeatedly collects in the right buccal vestibule during chewing, and the patient cannot puff the right cheek or close the right eye.", ans: "Right CN VII", opts: ["Right CN V3 (buccal)", "Right CN VII", "Left CN VII", "Right CN XII"], visual: "", explain: "Buccinator receives motor supply from the buccal branch of CN VII (NOT the buccal branch of V3, which is purely sensory to cheek mucosa/gingiva)." },
+  { id: "l-v2-psa", prompt: "After a successful right PSA nerve block, the patient still feels pain when preparing the mesiobuccal root of tooth 16. Which nerve supplies it?", ans: "MSA nerve (V2)", opts: ["ASA nerve (V2)", "MSA nerve (V2)", "Greater palatine nerve", "Inferior alveolar nerve"], visual: "", explain: "PSA supplies maxillary molars EXCEPT the mesiobuccal (MB) root of the 1st molar, which is commonly innervated by the middle superior alveolar (MSA) nerve." },
+  { id: "l-ix", prompt: "After trauma near the jugular foramen, touching the left posterior pharyngeal wall fails to elicit a gag reflex, and taste is lost on the left posterior 1/3 of the tongue.", ans: "Left CN IX", opts: ["Left CN X", "Left CN IX", "Left CN VII", "Left CN V3"], visual: "", explain: "CN IX provides the afferent (sensory) limb of the gag reflex and both taste and general sensation to the posterior 1/3 of the tongue." },
+  { id: "l-ling", prompt: "After lower left 3rd molar extraction, the patient has numbness AND loss of taste on the anterior 2/3 of the left tongue. Which single nerve was injured?", ans: "Lingual nerve", opts: ["Inferior alveolar nerve", "Lingual nerve", "Hypoglossal nerve", "Glossopharyngeal nerve"], visual: "", explain: "In the infratemporal fossa, chorda tympani (CN VII taste) joins the lingual nerve (CN V3 general sensation). Injuring the lingual nerve near the 3rd molar knocks out BOTH on the anterior 2/3." },
+  { id: "l-except", prompt: "Which muscle of the soft palate is supplied by CN V3 rather than the pharyngeal plexus (CN X)?", ans: "Tensor veli palatini", opts: ["Levator veli palatini", "Tensor veli palatini", "Palatoglossus", "Palatopharyngeus"], visual: "", explain: "Classic dental EXCEPT rule: 'Tensors are by V3' — Tensor veli palatini (and tensor tympani) are supplied by CN V3." }
+];
+
+let cnState = { mode: "explore", selected: "V3", drillIdx: 0, picked: null, score: 0, attempts: 0 };
+
+function renderLesionSvg(visual) {
+  if (!visual) return "";
+  if (visual === "tongue-left") {
+    return `<svg width="160" height="90" viewBox="0 0 160 90" style="display:block;margin:8px auto;">
+      <ellipse cx="80" cy="36" rx="54" ry="26" fill="var(--surface-2)" stroke="var(--border-strong)" stroke-width="2"/>
+      <path d="M58,36 Q66,68 104,76 Q116,74 106,54 Q96,38 96,36 Z" fill="#ef4444" opacity="0.82" stroke="#991b1b" stroke-width="1.5"/>
+      <line x1="80" y1="8" x2="80" y2="84" stroke="var(--text-soft)" stroke-dasharray="3,3" stroke-width="1"/>
+      <text x="16" y="18" font-size="9" fill="var(--text-soft)" font-weight="700">Pt R</text>
+      <text x="122" y="18" font-size="9" fill="var(--danger)" font-weight="700">Pt L</text>
+      <text x="80" y="88" font-size="8.5" text-anchor="middle" fill="var(--text-muted)">Deviates to Pt&apos;s LEFT</text>
+    </svg>`;
+  }
+  if (visual === "jaw-right") {
+    return `<svg width="160" height="90" viewBox="0 0 160 90" style="display:block;margin:8px auto;">
+      <path d="M36,22 L124,22 L106,68 L52,78 Z" fill="var(--surface-2)" stroke="var(--primary)" stroke-width="2"/>
+      <line x1="80" y1="8" x2="80" y2="84" stroke="var(--text-soft)" stroke-dasharray="3,3" stroke-width="1"/>
+      <circle cx="52" cy="76" r="4" fill="var(--danger)"/>
+      <text x="14" y="18" font-size="9" fill="var(--danger)" font-weight="700">Pt R</text>
+      <text x="124" y="18" font-size="9" fill="var(--text-soft)" font-weight="700">Pt L</text>
+      <text x="80" y="88" font-size="8.5" text-anchor="middle" fill="var(--text-muted)">Chin shifts to Pt&apos;s RIGHT</text>
+    </svg>`;
+  }
+  if (visual === "uvula-right") {
+    return `<svg width="160" height="90" viewBox="0 0 160 90" style="display:block;margin:8px auto;">
+      <path d="M24,42 Q55,14 68,26 Q62,48 56,48 Q52,44 60,26 Q88,28 136,52" fill="none" stroke="var(--primary)" stroke-width="4" stroke-linecap="round"/>
+      <line x1="80" y1="8" x2="80" y2="82" stroke="var(--text-soft)" stroke-dasharray="3,3" stroke-width="1"/>
+      <text x="14" y="18" font-size="9" fill="var(--success)" font-weight="700">Pt R (OK)</text>
+      <text x="108" y="18" font-size="9" fill="var(--danger)" font-weight="700">Pt L (Weak)</text>
+      <text x="80" y="86" font-size="8.5" text-anchor="middle" fill="var(--text-muted)">Uvula pulled to Pt&apos;s RIGHT</text>
+    </svg>`;
+  }
+  return "";
+}
+
+function renderNervesLab() {
+  const cur = CN_DATA.find(x => x.id === cnState.selected) || CN_DATA[2];
+  const d = CN_LESIONS[cnState.drillIdx % CN_LESIONS.length];
+  return `
+    <div class="card">
+      <div class="card-title">
+        <span>Cranial Nerves &amp; Lesion Simulator</span>
+        <div class="pill-group" style="gap:5px;">
+          <button class="pill ${cnState.mode === "explore" ? "active" : ""}" onclick="cnState.mode='explore';render();">Explore Map</button>
+          <button class="pill ${cnState.mode === "drill" ? "active" : ""}" onclick="cnState.mode='drill';render();">Lesion Quiz (${cnState.score}/${cnState.attempts})</button>
+        </div>
+      </div>
+
+      ${cnState.mode === "explore" ? `
+        <div class="pill-group" style="margin-bottom:14px;">
+          ${CN_DATA.map(n => `<button class="pill ${cnState.selected === n.id ? "active" : ""}" onclick="cnState.selected='${n.id}';render();">${esc(n.id)}</button>`).join("")}
+        </div>
+        <div style="display:grid;grid-template-columns:1.35fr 1fr;gap:14px;align-items:start;" class="v12-two-col">
+          <div style="padding:14px 16px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface-2);">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <strong style="font-size:1.05rem;color:var(--primary);">${esc(cur.name)}</strong>
+              <span class="badge badge-primary">${esc(cur.type)}</span>
+            </div>
+            <div style="font-size:12.5px;margin-bottom:8px;"><strong>Skull Exit / Foramen:</strong> <code>${esc(cur.foramen)}</code></div>
+            <div style="font-size:12.5px;margin-bottom:8px;"><strong>Key Branches:</strong> ${esc(cur.branches)}</div>
+            <div style="font-size:12.5px;margin-bottom:8px;"><strong>Distribution:</strong> ${esc(cur.supply)}</div>
+            <div class="why-box pearl" style="font-size:12px;margin-bottom:8px;"><strong class="lbl">Dental High-Yield</strong>${esc(cur.dental)}</div>
+            <div class="why-box wrong" style="font-size:12px;"><strong class="lbl">Classic Lesion Sign</strong>${esc(cur.lesion)}</div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:10px;">
+            <div style="padding:12px 14px;border-radius:var(--radius-sm);border:1px solid var(--border);background:var(--surface);">
+              <strong style="font-size:12px;text-transform:uppercase;color:var(--text-soft);letter-spacing:0.04em;display:block;margin-bottom:7px;">Golden &ldquo;EXCEPT&rdquo; Rules</strong>
+              <table class="data-table" style="font-size:12px;">
+                <thead><tr><th>Group</th><th>Rule</th><th>Exception</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>Pharynx</strong></td><td>CN X plexus</td><td>Stylopharyngeus (<strong>CN IX</strong>)</td></tr>
+                  <tr><td><strong>Soft Palate</strong></td><td>CN X plexus</td><td>Tensor veli palatini (<strong>CN V3</strong>)</td></tr>
+                  <tr><td><strong>Tongue motor</strong></td><td>CN XII</td><td>Palatoglossus (<strong>CN X</strong>)</td></tr>
+                  <tr><td><strong>Mastication</strong></td><td>CN V3</td><td>None (buccinator is CN VII)</td></tr>
+                  <tr><td><strong>Facial expr.</strong></td><td>CN VII</td><td>None (LPS is CN III)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="why-box" style="font-size:12px;">
+              <strong class="lbl">CN V Foramina — &ldquo;Standing Room Only&rdquo;</strong>
+              <strong>V1</strong> = <strong>S</strong>uperior orbital fissure &bull; <strong>V2</strong> = <strong>R</strong>otundum &bull; <strong>V3</strong> = <strong>O</strong>vale.<br/>
+              <span style="color:var(--text-soft);">Bonus: Foramen spinosum = middle meningeal artery.</span>
+            </div>
+          </div>
+        </div>
+      ` : `
+        <div style="max-width:660px;">
+          <div style="font-size:11.5px;color:var(--text-soft);font-weight:700;margin-bottom:6px;">SCENARIO ${(cnState.drillIdx % CN_LESIONS.length) + 1} / ${CN_LESIONS.length}</div>
+          <p style="font-size:1rem;font-weight:700;margin:0 0 12px;">${esc(d.prompt)}</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;" class="v12-two-col">
+            ${d.opts.map(o => {
+              let cls = "btn-outline";
+              if (cnState.picked !== null) {
+                if (o === d.ans) cls = "btn-success";
+                else if (o === cnState.picked) cls = "btn-danger";
+              }
+              return `<button class="btn ${cls}" style="justify-content:flex-start;white-space:normal;text-align:left;" ${cnState.picked !== null ? "disabled" : ""} onclick="pickCnDrill(this.dataset.opt)" data-opt="${esc(o)}">${esc(o)}</button>`;
+            }).join("")}
+          </div>
+          ${cnState.picked !== null ? `
+            <div class="why-box ${cnState.picked === d.ans ? "correct" : "wrong"}" style="font-size:12.5px;margin-bottom:10px;">
+              <strong class="lbl">${cnState.picked === d.ans ? "Correct!" : "Incorrect — Answer: " + esc(d.ans)}</strong>
+              ${esc(d.explain)}
+              ${renderLesionSvg(d.visual)}
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="cnState.drillIdx=(cnState.drillIdx+1)%CN_LESIONS.length;cnState.picked=null;render();">Next Scenario &rarr;</button>
+          ` : ""}
+        </div>
+      `}
+    </div>`;
+}
+function pickCnDrill(opt) {
+  if (cnState.picked !== null) return;
+  const d = CN_LESIONS[cnState.drillIdx % CN_LESIONS.length];
+  cnState.picked = opt;
+  cnState.attempts++;
+  if (opt === d.ans) cnState.score++;
+  render();
+}
+
+/* ==================== LAB 8: STEPHAN CURVE & CARIES RISK LAB ==================== */
+const STEPHAN_TYPES = {
+  meal:   { label: "Main Meal", drop: 1.5, dur: 40, color: "#0284c7" },
+  liquid: { label: "Liquid Sugar (Juice/Soda)", drop: 1.9, dur: 35, color: "#f59e0b" },
+  solid:  { label: "Solid Sweet / Biscuit", drop: 2.2, dur: 50, color: "#ea580c" },
+  sticky: { label: "Sticky Sugar (Toffee/Dried)", drop: 2.5, dur: 70, color: "#b00000" },
+  buffer: { label: "Cheese / Xylitol Gum", drop: -1.1, dur: 35, color: "#0f766e" }
+};
+let cariesState = {
+  subtab: "stephan",
+  fluoride: false,   // false = enamel 5.5, true = fluorapatite 4.5
+  dryMouth: false,
+  newHour: 11,
+  newType: "sticky",
+  events: [
+    { hour: 8.5, type: "meal" },
+    { hour: 13.5, type: "meal" },
+    { hour: 18.5, type: "meal" }
+  ]
+};
+
+function setCariesPreset(preset) {
+  if (preset === "meals") {
+    cariesState.dryMouth = false; cariesState.fluoride = false;
+    cariesState.events = [{ hour: 8.5, type: "meal" }, { hour: 13.5, type: "meal" }, { hour: 18.5, type: "meal" }];
+  } else if (preset === "snacker") {
+    cariesState.dryMouth = false; cariesState.fluoride = false;
+    cariesState.events = [
+      { hour: 8.5, type: "meal" }, { hour: 10, type: "sticky" }, { hour: 11.5, type: "liquid" },
+      { hour: 13.5, type: "meal" }, { hour: 15, type: "solid" }, { hour: 16.5, type: "sticky" },
+      { hour: 18.5, type: "meal" }, { hour: 20, type: "liquid" }
+    ];
+  } else if (preset === "buffered") {
+    cariesState.dryMouth = false; cariesState.fluoride = true;
+    cariesState.events = [
+      { hour: 8.5, type: "meal" }, { hour: 8.75, type: "buffer" },
+      { hour: 13.5, type: "meal" }, { hour: 13.75, type: "buffer" },
+      { hour: 18.5, type: "meal" }, { hour: 18.75, type: "buffer" }
+    ];
+  } else if (preset === "xerostomia") {
+    cariesState.dryMouth = true; cariesState.fluoride = false;
+    cariesState.events = [
+      { hour: 9, type: "meal" }, { hour: 11, type: "liquid" },
+      { hour: 14, type: "meal" }, { hour: 17, type: "solid" }
+    ];
+  }
+  render();
+}
+
+function addCariesEvent() {
+  cariesState.events.push({ hour: Number(cariesState.newHour) || 12, type: cariesState.newType });
+  cariesState.events.sort((a, b) => a.hour - b.hour);
+  render();
+}
+
+function computeStephanCurve() {
+  const startMin = 8 * 60, endMin = 21 * 60, step = 5;
+  const crit = cariesState.fluoride ? 4.5 : 5.5;
+  const recMult = cariesState.dryMouth ? 2.1 : 1.0;
+  const pts = [];
+  let deminMins = 0, minPh = 7.0;
+  for (let m = startMin; m <= endMin; m += step) {
+    let delta = 0;
+    for (const ev of cariesState.events) {
+      const t = m - ev.hour * 60;
+      if (t < 0) continue;
+      const spec = STEPHAN_TYPES[ev.type];
+      if (!spec) continue;
+      const effDur = spec.drop > 0 ? spec.dur * recMult : spec.dur;
+      if (t <= 4) {
+        delta -= spec.drop * (t / 4);
+      } else if (t <= effDur) {
+        delta -= spec.drop * (1 - (t - 4) / (effDur - 4));
+      }
+    }
+    const ph = Math.max(3.8, Math.min(7.4, 7.0 + delta));
+    if (ph < minPh) minPh = ph;
+    if (ph < crit) deminMins += step;
+    pts.push({ m, ph });
+  }
+  return { pts, crit, deminMins, minPh, startMin, endMin };
+}
+
+function renderStephanSvg(data) {
+  const W = 640, H = 220, padL = 42, padR = 16, padT = 16, padB = 28;
+  const xOf = m => padL + ((m - data.startMin) / (data.endMin - data.startMin)) * (W - padL - padR);
+  const yOf = ph => padT + ((7.5 - ph) / (7.5 - 3.6)) * (H - padT - padB);
+  const critY = yOf(data.crit);
+  const dentY = yOf(6.2);
+
+  const lineD = data.pts.map((p, i) => `${i === 0 ? "M" : "L"}${xOf(p.m).toFixed(1)},${yOf(p.ph).toFixed(1)}`).join(" ");
+  // Area below critical pH
+  const areaD = data.pts.map((p, i) => `${i === 0 ? "M" : "L"}${xOf(p.m).toFixed(1)},${Math.max(critY, yOf(p.ph)).toFixed(1)}`).join(" ")
+    + ` L${xOf(data.endMin).toFixed(1)},${critY.toFixed(1)} L${xOf(data.startMin).toFixed(1)},${critY.toFixed(1)} Z`;
+
+  const yTicks = [7, 6, 5, 4].map(v => `
+    <line x1="${padL}" y1="${yOf(v).toFixed(1)}" x2="${W - padR}" y2="${yOf(v).toFixed(1)}" stroke="var(--border)" stroke-width="1"/>
+    <text x="${padL - 7}" y="${(yOf(v) + 3.5).toFixed(1)}" font-size="10" text-anchor="end" fill="var(--text-soft)">${v}.0</text>
+  `).join("");
+  const xTicks = [8, 10, 12, 14, 16, 18, 20].map(h => `
+    <text x="${xOf(h * 60).toFixed(1)}" y="${H - 8}" font-size="10" text-anchor="middle" fill="var(--text-soft)">${h}:00</text>
+  `).join("");
+  const markers = cariesState.events.map(ev => {
+    const sp = STEPHAN_TYPES[ev.type] || STEPHAN_TYPES.meal;
+    return `<circle cx="${xOf(ev.hour * 60).toFixed(1)}" cy="${yOf(7.0).toFixed(1)}" r="4" fill="${sp.color}" stroke="var(--surface)" stroke-width="1.2"/>`;
+  }).join("");
+
+  return `
+    <div style="overflow-x:auto;">
+      <svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:720px;height:auto;display:block;">
+        ${yTicks}${xTicks}
+        <line x1="${padL}" y1="${dentY.toFixed(1)}" x2="${W - padR}" y2="${dentY.toFixed(1)}" stroke="#f59e0b" stroke-dasharray="4,4" stroke-width="1.2"/>
+        <text x="${W - padR - 2}" y="${(dentY - 4).toFixed(1)}" font-size="9" text-anchor="end" fill="#b45309">Dentine critical pH 6.2</text>
+        <line x1="${padL}" y1="${critY.toFixed(1)}" x2="${W - padR}" y2="${critY.toFixed(1)}" stroke="#b00000" stroke-dasharray="5,3" stroke-width="1.6"/>
+        <text x="${W - padR - 2}" y="${(critY - 4).toFixed(1)}" font-size="9.5" text-anchor="end" font-weight="700" fill="#b00000">${cariesState.fluoride ? "Fluorapatite" : "Enamel"} critical pH ${data.crit}</text>
+        <path d="${areaD}" fill="rgba(176,0,0,0.22)"/>
+        <path d="${lineD}" fill="none" stroke="var(--primary)" stroke-width="2.4" stroke-linejoin="round"/>
+        ${markers}
+        <text x="12" y="${H / 2}" font-size="10" fill="var(--text-soft)" font-weight="700" transform="rotate(-90 12 ${H / 2})" text-anchor="middle">Plaque pH</text>
+      </svg>
+    </div>`;
+}
+
+function renderCariesLab() {
+  const data = computeStephanCurve();
+  const risk = data.deminMins >= 150 ? { lbl: "HIGH RISK", cls: "badge-danger", msg: "Prolonged acid exposure! Reduce snack frequency and add fluoride/saliva protection." }
+    : data.deminMins >= 60 ? { lbl: "MODERATE RISK", cls: "badge-warn", msg: "Significant demineralization windows. Confine sugars to mealtimes." }
+    : { lbl: "LOW RISK", cls: "badge-success", msg: "Plaque pH stays mostly above critical pH — saliva remineralization dominates." };
+
+  const fmtHr = h => {
+    const hh = Math.floor(h), mm = Math.round((h - hh) * 60);
+    return `${String(hh).padStart(2, "0")}:${String(mm).padStart(2, "0")}`;
+  };
+
+  return `
+    <div class="card">
+      <div class="card-title">
+        <span>Stephan Curve &amp; Caries Risk Lab</span>
+        <div class="pill-group" style="gap:5px;">
+          <button class="pill ${cariesState.subtab === "stephan" ? "active" : ""}" onclick="cariesState.subtab='stephan';render();">Stephan Curve Sim</button>
+          <button class="pill ${cariesState.subtab === "dboh" ? "active" : ""}" onclick="cariesState.subtab='dboh';render();">DBOH Fluoride Guide</button>
+        </div>
+      </div>
+
+      ${cariesState.subtab === "stephan" ? `
+        <div class="pill-group" style="margin-bottom:12px;">
+          <button class="btn btn-sm btn-outline" onclick="setCariesPreset('meals')">3 Meals Only</button>
+          <button class="btn btn-sm btn-outline" onclick="setCariesPreset('snacker')">Constant Snacker</button>
+          <button class="btn btn-sm btn-outline" onclick="setCariesPreset('buffered')">Meals + Cheese + F⁻</button>
+          <button class="btn btn-sm btn-outline" onclick="setCariesPreset('xerostomia')">Dry Mouth (Xerostomia)</button>
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:10px;font-size:12.5px;">
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" ${cariesState.fluoride ? "checked" : ""} onchange="cariesState.fluoride=this.checked;render();" style="accent-color:var(--primary);"/>
+            Fluoride-rich surface (Fluorapatite: critical pH 4.5)
+          </label>
+          <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;">
+            <input type="checkbox" ${cariesState.dryMouth ? "checked" : ""} onchange="cariesState.dryMouth=this.checked;render();" style="accent-color:var(--danger);"/>
+            Xerostomia / Low saliva flow (slow pH recovery)
+          </label>
+        </div>
+        ${renderStephanSvg(data)}
+        <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0;" class="v12-three-col">
+          <div style="padding:10px 12px;border-radius:var(--radius-sm);background:var(--surface-2);border:1px solid var(--border);">
+            <div style="font-size:11px;color:var(--text-soft);font-weight:700;">TIME BELOW pH ${data.crit}</div>
+            <strong style="font-size:1.35rem;">${data.deminMins} min</strong>
+          </div>
+          <div style="padding:10px 12px;border-radius:var(--radius-sm);background:var(--surface-2);border:1px solid var(--border);">
+            <div style="font-size:11px;color:var(--text-soft);font-weight:700;">LOWEST pH REACHED</div>
+            <strong style="font-size:1.35rem;">${data.minPh.toFixed(1)}</strong>
+          </div>
+          <div style="padding:10px 12px;border-radius:var(--radius-sm);background:var(--surface-2);border:1px solid var(--border);">
+            <div style="font-size:11px;color:var(--text-soft);font-weight:700;">CARIES RISK</div>
+            <div style="margin-top:4px;"><span class="badge ${risk.cls}">${risk.lbl}</span></div>
+          </div>
+        </div>
+        <div class="why-box pearl" style="font-size:12px;margin-bottom:12px;"><strong class="lbl">Clinical Interpretation</strong>${risk.msg}</div>
+
+        <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
+          <select class="input" style="width:auto;" onchange="cariesState.newHour=Number(this.value);">
+            ${[8,8.5,9,9.5,10,10.5,11,11.5,12,12.5,13,13.5,14,14.5,15,15.5,16,16.5,17,17.5,18,18.5,19,19.5,20].map(h => `<option value="${h}" ${cariesState.newHour === h ? "selected" : ""}>${fmtHr(h)}</option>`).join("")}
+          </select>
+          <select class="input" style="width:auto;" onchange="cariesState.newType=this.value;">
+            ${Object.entries(STEPHAN_TYPES).map(([k, v]) => `<option value="${k}" ${cariesState.newType === k ? "selected" : ""}>${v.label}</option>`).join("")}
+          </select>
+          <button class="btn btn-sm btn-primary" onclick="addCariesEvent()">+ Add Event</button>
+          <button class="btn btn-sm btn-ghost" onclick="cariesState.events=[];render();">Clear All</button>
+        </div>
+        <div class="pill-group" style="gap:6px;">
+          ${cariesState.events.map((ev, i) => {
+            const sp = STEPHAN_TYPES[ev.type] || STEPHAN_TYPES.meal;
+            return `<span class="badge badge-neutral" style="border-left:3px solid ${sp.color};gap:6px;">${fmtHr(ev.hour)} ${sp.label} <button type="button" style="border:none;background:none;padding:0 2px;font-weight:800;" onclick="cariesState.events.splice(${i},1);render();">&times;</button></span>`;
+          }).join("") || `<span style="font-size:12px;color:var(--text-soft);">No intake events yet. Add one above or pick a preset.</span>`}
+        </div>
+      ` : `
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Age / Group</th><th>Toothpaste F⁻</th><th>Amount</th><th>Fluoride Varnish (22,600 ppm)</th><th>Key Advice</th></tr></thead>
+            <tbody>
+              <tr><td><strong>0–3 years</strong> (Standard)</td><td><strong>&ge; 1,000 ppm</strong></td><td>Smear (thin film)</td><td>Not routine</td><td>Brush 2&times;/day (last thing at night + 1 other). Parents brush.</td></tr>
+              <tr><td><strong>3–6 years</strong> (Standard)</td><td><strong>&gt; 1,000 ppm</strong> (1,350–1,500)</td><td>Pea-sized</td><td>2&times; / year</td><td><strong>Spit, don&apos;t rinse!</strong> Supervise brushing; sugar-free medicines.</td></tr>
+              <tr><td><strong>0–6 years Giving Concern</strong></td><td><strong>1,350–1,500 ppm</strong></td><td>Smear (0–3) / Pea (3–6)</td><td><strong>&ge; 2–4&times; / year</strong> (3–4 mo)</td><td>Active caries, medical risk (haemophilia, dry mouth, learning disability).</td></tr>
+              <tr><td><strong>7+ yrs / Adults</strong></td><td><strong>1,350–1,500 ppm</strong></td><td>Pea-sized</td><td>2&times;/yr (more if high risk)</td><td>High risk: 0.05% NaF daily rinse (8+ yrs), 2,800 ppm (10+ yrs), 5,000 ppm (16+ yrs).</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="why-box warn" style="font-size:12px;">
+          <strong class="lbl">Exam Pearl — Critical pH &amp; Fluoride</strong>
+          Enamel (hydroxyapatite) = <strong>5.5</strong> &bull; Fluorapatite = <strong>4.5</strong> &bull; Dentine = <strong>6.2</strong>. ~99% of body fluoride is stored in bone &amp; teeth; excreted mainly via <strong>kidneys</strong>.
+        </div>
+      `}
+    </div>`;
+}
+
+/* ==================== LAB 9: ERUPTION & CALCIFICATION TIMELINE ==================== */
+const ERUPT_DEC = [
+  { code: "A", name: "Central Incisor", u: [8, 12], l: [6, 10], shed: [72, 84] },
+  { code: "B", name: "Lateral Incisor", u: [9, 13], l: [10, 16], shed: [84, 96] },
+  { code: "C", name: "Canine", u: [16, 22], l: [17, 23], shed: [108, 144] },
+  { code: "D", name: "1st Molar", u: [13, 19], l: [14, 18], shed: [108, 132] },
+  { code: "E", name: "2nd Molar", u: [25, 33], l: [23, 31], shed: [120, 144] }
+];
+const ERUPT_PERM = [
+  { code: "1", name: "Central", u: [84, 96], l: [72, 84] },
+  { code: "2", name: "Lateral", u: [96, 108], l: [84, 96] },
+  { code: "3", name: "Canine", u: [132, 144], l: [108, 120] },
+  { code: "4", name: "1st PM", u: [120, 132], l: [120, 144] },
+  { code: "5", name: "2nd PM", u: [120, 144], l: [132, 144] },
+  { code: "6", name: "1st Molar", u: [72, 84], l: [72, 84] },
+  { code: "7", name: "2nd Molar", u: [144, 156], l: [132, 156] },
+  { code: "8", name: "3rd Molar", u: [204, 252], l: [204, 252] }
+];
+const AGE_DRILLS = [
+  { prompt: "Only lower primary central incisors (71, 81) are emerging; all other quadrants are edentulous.", ans: "6–9 months", opts: ["3–4 months", "6–9 months", "14–16 months", "2 years"], explain: "Mandibular primary central incisors (A) are the FIRST teeth to erupt at ~6–10 months." },
+  { prompt: "All primary incisors (A, B) AND primary 1st molars (D) are erupted, but primary canines (C) and 2nd molars (E) have NOT erupted yet.", ans: "15–16 months", opts: ["9–10 months", "15–16 months", "24–28 months", "4 years"], explain: "Remember primary sequence A-B-D-C-E! Primary 1st molars (D) erupt around 13–19 months, BEFORE canines (16–23 mo)." },
+  { prompt: "Complete primary dentition (20 teeth) with NO permanent teeth erupted.", ans: "3–5 years", opts: ["12–18 months", "20–24 months", "3–5 years", "7–8 years"], explain: "All 20 deciduous teeth finish erupting by ~2.5–3 years, and remain until the first permanent molar erupts at ~6 years." },
+  { prompt: "Permanent 1st molars (16, 26, 36, 46) and lower permanent central incisors (31, 41) are present. Upper primary incisors (51, 61) are just starting to shed.", ans: "6–7 years", opts: ["4–5 years", "6–7 years", "9–10 years", "12 years"], explain: "Mixed dentition begins at ~6 years with the '6-year molars' (6s) and mandibular central incisors (6–7 yrs)." },
+  { prompt: "Permanent 1, 2, 4, 5, 6 are present in the upper arch, while primary C is still retained (upper permanent canine not yet erupted). Lower 3 is already present.", ans: "10–11 years", opts: ["7–8 years", "10–11 years", "13–14 years", "17 years"], explain: "Upper sequence is 6-1-2-4-5-3-7-8 (upper canine erupts late at 11–12 yrs), whereas lower canine erupts earlier at 9–10 yrs!" },
+  { prompt: "All permanent teeth through 2nd molars (28 teeth) are erupted; only 3rd molars are absent.", ans: "13–16 years", opts: ["8–9 years", "10–11 years", "13–16 years", "21+ years"], explain: "2nd permanent molars ('12-year molars') erupt at 11–13 yrs; 3rd molars erupt at 17–21 yrs." }
+];
+let eruptState = { mode: "timeline", months: 78, drillIdx: 0, picked: null, score: 0, attempts: 0 };
+
+function fmtAge(m) {
+  if (m < 24) return `${m} months`;
+  const y = Math.floor(m / 12), r = m % 12;
+  return r === 0 ? `${y} years` : `${y} yrs ${r} mo`;
+}
+
+function renderEruptionLab() {
+  const m = eruptState.months;
+  let decCnt = 0, permCnt = 0;
+  const statusOf = (range, shed) => {
+    if (shed && m >= shed[1]) return "shed";
+    if (m >= range[1]) return "in";
+    if (m >= range[0]) return "erupting";
+    return "un";
+  };
+  const renderArchHalf = (jaw, items, isPerm, reverse) => {
+    const arr = reverse ? items.slice().reverse() : items;
+    return arr.map(t => {
+      const range = jaw === "u" ? t.u : t.l;
+      const st = statusOf(range, isPerm ? null : t.shed);
+      if (st === "in" || st === "erupting") { if (isPerm) permCnt++; else decCnt++; }
+      let bg = "var(--surface-2)", border = "var(--border)", color = "var(--text-soft)", op = "0.4";
+      if (st === "in") {
+        bg = isPerm ? "var(--primary-soft)" : "var(--warn-bg)";
+        border = isPerm ? "var(--primary)" : "var(--warn)";
+        color = isPerm ? "var(--primary)" : "var(--warn)";
+        op = "1";
+      } else if (st === "erupting") {
+        bg = "var(--success-bg)"; border = "var(--success)"; color = "var(--success)"; op = "1";
+      } else if (st === "shed") {
+        op = "0.18";
+      }
+      return `<div title="${esc(t.name)} (${range[0]}–${range[1]} mo)" style="padding:5px 2px;border-radius:6px;border:1.5px solid ${border};background:${bg};color:${color};opacity:${op};text-align:center;font-weight:800;font-size:11.5px;">${t.code}</div>`;
+    }).join("");
+  };
+
+  const upperDecR = renderArchHalf("u", ERUPT_DEC, false, true);
+  const upperDecL = renderArchHalf("u", ERUPT_DEC, false, false);
+  const lowerDecR = renderArchHalf("l", ERUPT_DEC, false, true);
+  const lowerDecL = renderArchHalf("l", ERUPT_DEC, false, false);
+  const upperPermR = renderArchHalf("u", ERUPT_PERM, true, true);
+  const upperPermL = renderArchHalf("u", ERUPT_PERM, true, false);
+  const lowerPermR = renderArchHalf("l", ERUPT_PERM, true, true);
+  const lowerPermL = renderArchHalf("l", ERUPT_PERM, true, false);
+
+  const stage = (decCnt === 0 && permCnt === 0) ? "Pre-eruptive" : (decCnt > 0 && permCnt === 0) ? "Primary (Deciduous) Dentition" : (decCnt > 0 && permCnt > 0) ? "Mixed Dentition" : "Permanent Dentition";
+  const d = AGE_DRILLS[eruptState.drillIdx % AGE_DRILLS.length];
+
+  return `
+    <div class="card">
+      <div class="card-title">
+        <span>Eruption Timeline &amp; Age Estimator</span>
+        <div class="pill-group" style="gap:5px;">
+          <button class="pill ${eruptState.mode === "timeline" ? "active" : ""}" onclick="eruptState.mode='timeline';render();">Interactive Timeline</button>
+          <button class="pill ${eruptState.mode === "drill" ? "active" : ""}" onclick="eruptState.mode='drill';render();">Estimate Age Quiz (${eruptState.score}/${eruptState.attempts})</button>
+        </div>
+      </div>
+
+      ${eruptState.mode === "timeline" ? `
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+          <div>
+            <strong id="eruptAgeLbl" style="font-size:1.35rem;color:var(--primary);">${fmtAge(m)}</strong>
+            <span id="eruptStageLbl" class="badge badge-primary" style="margin-left:8px;">${stage}</span>
+          </div>
+          <div id="eruptCntLbl" style="font-size:12.5px;color:var(--text-soft);">
+            <strong>${decCnt}</strong> primary + <strong>${permCnt}</strong> permanent erupted
+          </div>
+        </div>
+        <input type="range" id="eruptRange" min="0" max="252" step="1" value="${m}" style="width:100%;accent-color:var(--primary);margin-bottom:10px;" oninput="updateEruptionSlider(this.value)" />
+        <div class="pill-group" style="margin-bottom:14px;gap:5px;">
+          ${[[6,"6 mo"],[12,"1 yr"],[18,"18 mo"],[30,"2.5 yrs"],[72,"6 yrs"],[96,"8 yrs"],[126,"10.5 yrs"],[150,"12.5 yrs"],[228,"19 yrs"]].map(([val, lbl]) =>
+            `<button class="btn btn-sm ${eruptState.months === val ? "btn-primary" : "btn-outline"}" onclick="eruptState.months=${val};render();">${lbl}</button>`
+          ).join("")}
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;font-size:11px;margin-bottom:10px;color:var(--text-soft);">
+          <span><span class="badge badge-warn">A–E</span> Primary</span>
+          <span><span class="badge badge-primary">1–8</span> Permanent</span>
+          <span><span class="badge badge-success">Green</span> Currently erupting</span>
+        </div>
+
+        <div style="overflow-x:auto;" id="eruptArchWrap">
+          <div style="min-width:520px;display:flex;flex-direction:column;gap:8px;">
+            <div style="font-size:11px;font-weight:700;color:var(--text-soft);text-transform:uppercase;">Maxillary (Upper) Arch</div>
+            <div style="display:grid;grid-template-columns:1fr 2px 1fr;gap:8px;align-items:center;">
+              <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px;">${upperPermR}</div>
+              <div style="background:var(--border-strong);height:26px;"></div>
+              <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px;">${upperPermL}</div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 2px 1fr;gap:8px;align-items:center;max-width:68%;margin:0 auto;width:100%;">
+              <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;">${upperDecR}</div>
+              <div style="background:var(--border-strong);height:26px;"></div>
+              <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;">${upperDecL}</div>
+            </div>
+            <hr style="border:none;border-top:1px dashed var(--border-strong);margin:2px 0;"/>
+            <div style="display:grid;grid-template-columns:1fr 2px 1fr;gap:8px;align-items:center;max-width:68%;margin:0 auto;width:100%;">
+              <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;">${lowerDecR}</div>
+              <div style="background:var(--border-strong);height:26px;"></div>
+              <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:4px;">${lowerDecL}</div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 2px 1fr;gap:8px;align-items:center;">
+              <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px;">${lowerPermR}</div>
+              <div style="background:var(--border-strong);height:26px;"></div>
+              <div style="display:grid;grid-template-columns:repeat(8,1fr);gap:4px;">${lowerPermL}</div>
+            </div>
+            <div style="font-size:11px;font-weight:700;color:var(--text-soft);text-transform:uppercase;">Mandibular (Lower) Arch</div>
+          </div>
+        </div>
+
+        <div class="why-box pearl" style="font-size:12px;margin-top:14px;">
+          <strong class="lbl">Eruption Sequences (Must Memorize)</strong>
+          <strong>Primary:</strong> A &rarr; B &rarr; <strong>D</strong> &rarr; C &rarr; E &nbsp;|&nbsp;
+          <strong>Permanent Upper:</strong> 6 &rarr; 1 &rarr; 2 &rarr; 4 &rarr; 5 &rarr; <strong>3</strong> &rarr; 7 &rarr; 8 &nbsp;|&nbsp;
+          <strong>Permanent Lower:</strong> 6 &rarr; 1 &rarr; 2 &rarr; <strong>3</strong> &rarr; 4 &rarr; 5 &rarr; 7 &rarr; 8
+        </div>
+      ` : `
+        <div style="max-width:640px;">
+          <div style="font-size:11.5px;color:var(--text-soft);font-weight:700;margin-bottom:6px;">CASE ${(eruptState.drillIdx % AGE_DRILLS.length) + 1} / ${AGE_DRILLS.length}</div>
+          <p style="font-size:1rem;font-weight:700;margin:0 0 12px;">${esc(d.prompt)}</p>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;" class="v12-two-col">
+            ${d.opts.map(o => {
+              let cls = "btn-outline";
+              if (eruptState.picked !== null) {
+                if (o === d.ans) cls = "btn-success";
+                else if (o === eruptState.picked) cls = "btn-danger";
+              }
+              return `<button class="btn ${cls}" ${eruptState.picked !== null ? "disabled" : ""} onclick="pickEruptDrill(this.dataset.opt)" data-opt="${esc(o)}">${esc(o)}</button>`;
+            }).join("")}
+          </div>
+          ${eruptState.picked !== null ? `
+            <div class="why-box ${eruptState.picked === d.ans ? "correct" : "wrong"}" style="font-size:12.5px;margin-bottom:10px;">
+              <strong class="lbl">${eruptState.picked === d.ans ? "Correct!" : "Incorrect — Answer: " + esc(d.ans)}</strong>
+              ${esc(d.explain)}
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="eruptState.drillIdx=(eruptState.drillIdx+1)%AGE_DRILLS.length;eruptState.picked=null;render();">Next Case &rarr;</button>
+          ` : ""}
+        </div>
+      `}
+    </div>`;
+}
+function updateEruptionSlider(val) {
+  eruptState.months = Number(val);
+  const tmp = document.createElement("div");
+  tmp.innerHTML = renderEruptionLab();
+  ["eruptAgeLbl", "eruptStageLbl", "eruptCntLbl", "eruptArchWrap"].forEach(id => {
+    const src = tmp.querySelector("#" + id), dst = document.getElementById(id);
+    if (src && dst) dst.innerHTML = src.innerHTML;
+  });
+}
+function pickEruptDrill(opt) {
+  if (eruptState.picked !== null) return;
+  const d = AGE_DRILLS[eruptState.drillIdx % AGE_DRILLS.length];
+  eruptState.picked = opt;
+  eruptState.attempts++;
+  if (opt === d.ans) eruptState.score++;
+  render();
+}
+
+/* ==================== LAB 10: ORAL MUCOSA & DRUG INTERACTIONS ==================== */
+const DRUG_LIST = [
+  "Amoxicillin", "Metronidazole", "Ciprofloxacin", "Tetracycline", "Erythromycin",
+  "Ibuprofen (NSAID)", "Paracetamol", "Rifampicin", "Aminoglycosides"
+];
+const COND_LIST = [
+  "Warfarin", "Pregnancy / Child <8 yrs", "Alcohol", "Oral Contraceptives (OCP)",
+  "Peptic Ulcer / Asthma", "Penicillin Allergy"
+];
+const DRUG_INTERACTIONS = {
+  "Ciprofloxacin|Warfarin": { sev: "danger", lbl: "AVOID — Severe", mech: "CYP450 inhibition of warfarin metabolism.", effect: "Raises warfarin plasma levels & INR → high bleeding risk.", alt: "Amoxicillin (if indicated) or monitor INR closely." },
+  "Metronidazole|Warfarin": { sev: "danger", lbl: "AVOID — Severe", mech: "Inhibits hepatic metabolism of S-warfarin.", effect: "Markedly potentiates anticoagulation → bleeding.", alt: "Avoid if possible; otherwise reduce warfarin & monitor INR." },
+  "Erythromycin|Warfarin": { sev: "danger", lbl: "AVOID — Severe", mech: "CYP450 enzyme inhibitor.", effect: "Increases warfarin toxicity and bleeding risk.", alt: "Check INR closely or choose alternative." },
+  "Ibuprofen (NSAID)|Warfarin": { sev: "danger", lbl: "AVOID — High Risk", mech: "Antiplatelet effect + GI mucosal irritation + protein-binding displacement.", effect: "Significantly increases GI & surgical bleeding risk.", alt: "Paracetamol (safest analgesic with warfarin)." },
+  "Paracetamol|Warfarin": { sev: "success", lbl: "SAFE (Preferred)", mech: "No antiplatelet or significant CYP450 effect at normal short-term doses.", effect: "Minimal interaction for routine dental pain.", alt: "First-line analgesic for warfarin patients." },
+  "Amoxicillin|Warfarin": { sev: "warn", lbl: "CAUTION (Generally Preferred)", mech: "Minimal direct CYP450 inhibition; minor gut flora effect.", effect: "Generally safest dental antibiotic with warfarin (monitor if prolonged).", alt: "Preferred over metronidazole/ciprofloxacin." },
+  "Tetracycline|Pregnancy / Child <8 yrs": { sev: "danger", lbl: "CONTRAINDICATED", mech: "Chelates Ca²⁺ ions in calcifying bones & teeth.", effect: "Permanent intrinsic yellow-brown tooth staining, enamel hypoplasia, depressed bone growth.", alt: "Amoxicillin (or Erythromycin base if allergic)." },
+  "Ciprofloxacin|Pregnancy / Child <8 yrs": { sev: "danger", lbl: "CONTRAINDICATED", mech: "Accumulates in developing articular cartilage.", effect: "Cartilage damage / arthropathy in growing children & fetus.", alt: "Amoxicillin." },
+  "Aminoglycosides|Pregnancy / Child <8 yrs": { sev: "danger", lbl: "CONTRAINDICATED", mech: "Crosses placenta; toxic to fetal CN VIII & kidneys.", effect: "Ototoxicity (congenital deafness) & nephrotoxicity.", alt: "Penicillins / cephalosporins." },
+  "Ibuprofen (NSAID)|Pregnancy / Child <8 yrs": { sev: "warn", lbl: "AVOID in 3rd Trimester", mech: "Prostaglandin inhibition.", effect: "Premature closure of ductus arteriosus in 3rd trimester.", alt: "Paracetamol." },
+  "Amoxicillin|Pregnancy / Child <8 yrs": { sev: "success", lbl: "SAFE (First-line)", mech: "No teratogenic or tooth-staining effect.", effect: "Safe in pregnancy & children unless allergic.", alt: "First-line dental antibiotic." },
+  "Paracetamol|Pregnancy / Child <8 yrs": { sev: "success", lbl: "SAFE (First-line)", mech: "Does not inhibit peripheral COX or stain teeth.", effect: "Analgesic of choice in pregnancy & children.", alt: "Use weight-appropriate dose in children." },
+  "Metronidazole|Alcohol": { sev: "danger", lbl: "AVOID — Disulfiram-like", mech: "Inhibits aldehyde dehydrogenase → acetaldehyde buildup.", effect: "Severe nausea, vomiting, flushing, tachycardia, hypotension.", alt: "Abstain from alcohol during & 48 hrs after therapy." },
+  "Rifampicin|Oral Contraceptives (OCP)": { sev: "danger", lbl: "CONTRAINDICATED / FAIL", mech: "Potent hepatic CYP450 enzyme inducer.", effect: "Accelerates OCP metabolism → contraceptive failure.", alt: "Use alternative/barrier contraception." },
+  "Rifampicin|Warfarin": { sev: "warn", lbl: "REDUCED EFFECT", mech: "CYP450 enzyme induction.", effect: "Decreases warfarin levels → subtherapeutic INR / thrombosis.", alt: "Monitor INR closely." },
+  "Ibuprofen (NSAID)|Peptic Ulcer / Asthma": { sev: "danger", lbl: "CONTRAINDICATED", mech: "COX-1 inhibition lowers protective gastric PGs & shunts to leukotrienes.", effect: "Gastric ulcer/bleeding; bronchospasm in aspirin-sensitive asthmatics.", alt: "Paracetamol." },
+  "Amoxicillin|Penicillin Allergy": { sev: "danger", lbl: "CONTRAINDICATED", mech: "IgE-mediated Type I hypersensitivity (cross-reactivity).", effect: "Urticaria, angioedema, anaphylaxis.", alt: "Erythromycin / Clarithromycin / Azithromycin or Metronidazole." },
+  "Erythromycin|Penicillin Allergy": { sev: "success", lbl: "SAFE Alternative", mech: "Macrolide (50S inhibitor) — structurally unrelated to beta-lactams.", effect: "No cross-allergenicity with penicillins.", alt: "Standard alternative (check warfarin/QT)." }
+};
+
+let mucosaState = { subtab: "mucosa", drug: "Ciprofloxacin", cond: "Warfarin" };
+
+function renderMucosaLab() {
+  const key = `${mucosaState.drug}|${mucosaState.cond}`;
+  const hit = DRUG_INTERACTIONS[key];
+  return `
+    <div class="card">
+      <div class="card-title">
+        <span>Oral Mucosa &amp; Drug Interactions</span>
+        <div class="pill-group" style="gap:5px;">
+          <button class="pill ${mucosaState.subtab === "mucosa" ? "active" : ""}" onclick="mucosaState.subtab='mucosa';render();">Mucosa &amp; Glands</button>
+          <button class="pill ${mucosaState.subtab === "drugs" ? "active" : ""}" onclick="mucosaState.subtab='drugs';render();">Drug Interaction Checker</button>
+        </div>
+      </div>
+
+      ${mucosaState.subtab === "mucosa" ? `
+        <h4 style="margin:6px 0 8px;color:var(--primary);font-size:0.95rem;">1. Types of Oral Mucosa (60 / 25 / 15)</h4>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Type (%)</th><th>Epithelium</th><th>Sites</th><th>Submucosa / Key Feature</th></tr></thead>
+            <tbody>
+              <tr><td><strong>Lining (60%)</strong></td><td>Non-keratinized</td><td>Lips, cheeks, floor of mouth, ventral tongue, soft palate, alveolar mucosa</td><td>Loose/well-defined; flexible, wider intercellular spaces.</td></tr>
+              <tr><td><strong>Masticatory (25%)</strong></td><td>Keratinized (ortho/para)</td><td>Gingiva &amp; hard palate</td><td>Tightly bound (mucoperiosteum); narrow intercellular spaces, many desmosomes.</td></tr>
+              <tr><td><strong>Specialized (15%)</strong></td><td>Keratinized + non-keratinized</td><td>Dorsum of anterior 2/3 tongue</td><td>Bears lingual papillae &amp; taste buds.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:12px;" class="v12-two-col">
+          <div>
+            <h4 style="margin:0 0 8px;color:var(--primary);font-size:0.95rem;">2. Tongue Papillae</h4>
+            <table class="data-table" style="font-size:12px;">
+              <thead><tr><th>Papilla</th><th>Shape / Count</th><th>Taste Buds?</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Filiform</strong></td><td>Conical, most numerous, rows, keratinized</td><td><strong>NO</strong></td></tr>
+                <tr><td><strong>Fungiform</strong></td><td>Mushroom, scattered (tip/margins)</td><td>Few</td></tr>
+                <tr><td><strong>Circumvallate</strong></td><td>Largest, fewest (8–12, V-row)</td><td>Many (lateral walls)</td></tr>
+                <tr><td><strong>Foliate</strong></td><td>Leaf-like folds (post. lateral)</td><td>Yes</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div>
+            <h4 style="margin:0 0 8px;color:var(--primary);font-size:0.95rem;">3. Salivary Glands</h4>
+            <table class="data-table" style="font-size:12px;">
+              <thead><tr><th>Gland</th><th>Secretion</th><th>Duct Opening</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Parotid</strong></td><td>Pure serous</td><td>Stensen&apos;s (opp. upper 2nd molar)</td></tr>
+                <tr><td><strong>Submandibular</strong></td><td>Mixed (mostly serous)</td><td>Wharton&apos;s (sublingual caruncle)</td></tr>
+                <tr><td><strong>Sublingual</strong></td><td>Mixed (mostly mucous)</td><td>Rivinus (sublingual fold)</td></tr>
+                <tr><td><strong>von Ebner&apos;s</strong></td><td>Pure serous</td><td>Trough of circumvallate papillae</td></tr>
+                <tr><td><strong>Palatine / Weber&apos;s</strong></td><td>Pure mucous</td><td>Post. hard/soft palate / tongue</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ` : `
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px;" class="v12-two-col">
+          <div>
+            <label class="builder-label"><span>Dental Drug</span></label>
+            <select class="input" onchange="mucosaState.drug=this.value;render();">
+              ${DRUG_LIST.map(x => `<option value="${esc(x)}" ${mucosaState.drug === x ? "selected" : ""}>${esc(x)}</option>`).join("")}
+            </select>
+          </div>
+          <div>
+            <label class="builder-label"><span>Patient Medication / Condition</span></label>
+            <select class="input" onchange="mucosaState.cond=this.value;render();">
+              ${COND_LIST.map(x => `<option value="${esc(x)}" ${mucosaState.cond === x ? "selected" : ""}>${esc(x)}</option>`).join("")}
+            </select>
+          </div>
+        </div>
+
+        ${hit ? `
+          <div class="why-box ${hit.sev === "danger" ? "wrong" : hit.sev === "success" ? "correct" : "warn"}" style="margin-bottom:14px;">
+            <strong class="lbl">${esc(mucosaState.drug)} + ${esc(mucosaState.cond)} &mdash; ${esc(hit.lbl)}</strong>
+            <div style="font-size:12.5px;margin-top:4px;"><strong>Mechanism:</strong> ${esc(hit.mech)}</div>
+            <div style="font-size:12.5px;margin-top:3px;"><strong>Clinical Effect:</strong> ${esc(hit.effect)}</div>
+            <div style="font-size:12.5px;margin-top:3px;"><strong>Safer Alternative:</strong> ${esc(hit.alt)}</div>
+          </div>
+        ` : `
+          <div class="why-box" style="margin-bottom:14px;font-size:12.5px;">
+            <strong class="lbl">No Classic Exam Interaction Flagged</strong>
+            <strong>${esc(mucosaState.drug)}</strong> + <strong>${esc(mucosaState.cond)}</strong> is not one of the core MMDP10 high-yield contraindicated pairs (always verify full clinical guidelines in practice).
+          </div>
+        `}
+
+        <div class="builder-label"><span>Quick High-Yield Pairs (Click to Inspect)</span></div>
+        <div class="pill-group" style="gap:6px;">
+          ${Object.entries(DRUG_INTERACTIONS).map(([k, v]) => {
+            const [d, c] = k.split("|");
+            return `<button class="pill ${key === k ? "active" : ""}" style="font-size:11.5px;padding:4px 10px;" onclick="mucosaState.drug=this.dataset.d;mucosaState.cond=this.dataset.c;render();" data-d="${esc(d)}" data-c="${esc(c)}">${esc(d)} + ${esc(c.split(" ")[0])}</button>`;
+          }).join("")}
+        </div>
+      `}
+    </div>`;
+}
+
+
+/* ==================== SAFE STORAGE, STREAK & LEITNER HELPERS ==================== */
+function safeGet(k) {
+  try { return localStorage.getItem(k); } catch (e) { return null; }
+}
+function safeSet(k, v) {
+  try { localStorage.setItem(k, v); return true; } catch (e) { return false; }
+}
+function safeRemove(k) {
+  try { localStorage.removeItem(k); return true; } catch (e) { return false; }
+}
+function getStorageUsageKb() {
+  let bytes = 0;
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      const v = localStorage.getItem(k);
+      bytes += ((k ? k.length : 0) + (v ? v.length : 0)) * 2;
+    }
+  } catch (e) {}
+  return Math.round(bytes / 1024);
+}
+function avatarTextColor(hex) {
+  return luminance(hex || "#00557f") > 0.42 ? "#0b1120" : "#ffffff";
+}
+function getStudiedCount() {
+  return Object.keys(state.studiedSummaries || {}).filter(k => !!state.studiedSummaries[k]).length;
+}
+function todayKey() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+function getTodayCount() {
+  return state.dailyDate === todayKey() ? (state.dailyCount || 0) : 0;
+}
+function touchDailyStreak() {
+  const today = todayKey();
+  if (state.dailyDate !== today) {
+    // Check if yesterday
+    const y = new Date(); y.setDate(y.getDate() - 1);
+    const yKey = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, "0")}-${String(y.getDate()).padStart(2, "0")}`;
+    if (state.lastStudyDate === yKey) state.streak = (state.streak || 0) + 1;
+    else if (state.lastStudyDate !== today) state.streak = 1;
+    state.dailyDate = today;
+    state.dailyCount = 0;
+  }
+  state.dailyCount = (state.dailyCount || 0) + 1;
+  state.lastStudyDate = today;
+}
+function getActiveStreak() {
+  const today = todayKey();
+  const y = new Date(); y.setDate(y.getDate() - 1);
+  const yKey = `${y.getFullYear()}-${String(y.getMonth() + 1).padStart(2, "0")}-${String(y.getDate()).padStart(2, "0")}`;
+  if (state.lastStudyDate === today || state.lastStudyDate === yKey) return state.streak || 0;
+  return 0;
+}
+const LEITNER_DAYS = [0, 1, 3, 7, 14, 30];
+function isQuestionDue(qid) {
+  const p = state.progress && state.progress[qid];
+  if (!p) return false;
+  if (p.status === "wrong") return true;
+  if (p.nextReviewAt) return Date.now() >= p.nextReviewAt;
+  return false;
+}
+function getDueQuestions() {
+  return getAllQuestions().filter(q => isQuestionDue(q.id));
+}
+function hasLabOrStreakStats() {
+  return (state.pomoCount || 0) > 0
+    || Object.keys(state.matchBest || {}).length > 0
+    || (state.drillBest || 0) > 0
+    || (state.streak || 0) > 0
+    || getTodayCount() > 0;
+}
+function slugifyFilename(name) {
+  const clean = String(name || "profile").trim().replace(/[\s/\\:*?"<>|]+/g, "-").replace(/-+/g, "-").replace(/^-|-$/g, "");
+  return clean || "profile";
+}
+
+/* ==================== CUSTOM MODALS (NO NATIVE ALERT/CONFIRM/PROMPT) ==================== */
+let _confirmCb = null;
+function openConfirmModal(opts) {
+  _confirmCb = opts.onConfirm || null;
+  const root = document.getElementById("modalRoot");
+  if (!root) return;
+  root.innerHTML = `
+    <div class="modal-backdrop" onclick="if(event.target===this)closeModal();">
+      <div class="modal" role="dialog" aria-modal="true" style="max-width:420px;">
+        <div class="card-title" style="margin-bottom:6px;">
+          <span>${esc(opts.title || "Confirm Action")}</span>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal()">&times;</button>
+        </div>
+        <p style="font-size:13px;color:var(--text-muted);margin:0 0 16px;line-height:1.5;">${opts.html ? opts.html : esc(opts.message || "")}</p>
+        <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
+          ${opts.hideCancel ? "" : `<button type="button" class="btn btn-outline" onclick="closeModal()">${esc(opts.cancelText || "Cancel")}</button>`}
+          <button type="button" class="btn ${opts.danger ? "btn-danger" : "btn-primary"}" onclick="_runConfirmModal()">${esc(opts.confirmText || "Confirm")}</button>
+        </div>
+      </div>
+    </div>`;
+}
+function _runConfirmModal() {
+  const cb = _confirmCb;
+  _confirmCb = null;
+  closeModal();
+  if (typeof cb === "function") cb();
+}
+
+let _pinCb = null;
+let _pinHashExpected = "";
+function openPinModal(prof, actionLabel, onSuccess) {
+  _pinCb = onSuccess;
+  _pinHashExpected = prof.pinHash || "";
+  const root = document.getElementById("modalRoot");
+  if (!root) return;
+  root.innerHTML = `
+    <div class="modal-backdrop" onclick="if(event.target===this)closeModal();">
+      <div class="modal" role="dialog" aria-modal="true" style="max-width:380px;">
+        <div class="card-title" style="margin-bottom:6px;">
+          <span>Enter PIN &mdash; ${esc(prof.name)}</span>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal()">&times;</button>
+        </div>
+        <p style="font-size:12.5px;color:var(--text-soft);margin:0 0 10px;">${esc(actionLabel || "Enter passcode to continue.")}</p>
+        <input class="input" id="pinModalInput" type="password" inputmode="numeric" autocomplete="off" placeholder="Enter PIN / passcode" maxlength="16"
+          onkeydown="if(event.key==='Enter')_submitPinModal();" />
+        <div id="pinModalErr" style="font-size:12px;color:var(--danger);margin-top:6px;min-height:16px;"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+          <button type="button" class="btn btn-primary" onclick="_submitPinModal()">Verify</button>
+        </div>
+      </div>
+    </div>`;
+  setTimeout(() => { const el = document.getElementById("pinModalInput"); if (el) el.focus(); }, 20);
+}
+function _submitPinModal() {
+  const el = document.getElementById("pinModalInput");
+  const err = document.getElementById("pinModalErr");
+  const val = (el ? el.value : "").trim();
+  if (hashPin(val) !== _pinHashExpected) {
+    if (err) err.textContent = "Incorrect PIN. Please try again.";
+    if (el) { el.select(); el.focus(); }
+    return;
+  }
+  const cb = _pinCb;
+  _pinCb = null;
+  _pinHashExpected = "";
+  closeModal();
+  if (typeof cb === "function") cb();
+}
+
+function guardActiveSessionThen(fn) {
+  if (currentView === "arena" && activeSession && !activeSession.finished) {
+    openConfirmModal({
+      title: "Leave Active Session?",
+      message: "Tutor-mode answers are already saved; unsubmitted Exam-mode answers will be lost.",
+      confirmText: "Leave Session",
+      danger: true,
+      onConfirm: () => {
+        stopTimer();
+        activeSession = null;
+        document.body.classList.remove("focus-mode");
+        fn();
+      }
+    });
+    return;
+  }
+  fn();
+}
+
+/* ==================== GLOBAL SEARCH (CTRL/CMD + K) ==================== */
+let _searchQuery = "";
+let _searchMatchedQs = [];
+function openGlobalSearch() {
+  const root = document.getElementById("modalRoot");
+  if (!root) return;
+  root.innerHTML = `
+    <div class="modal-backdrop" onclick="if(event.target===this)closeModal();" style="align-items:start;padding-top:8vh;">
+      <div class="modal" role="dialog" aria-modal="true" style="max-width:660px;padding:16px 18px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+          <input class="input" id="globalSearchInput" value="${esc(_searchQuery)}" placeholder="Search ${getAllQuestions().length} questions & ${BUILTIN_SUMMARIES.length} summaries (e.g., Carabelli, warfarin, BPE, V3)..."
+            oninput="runGlobalSearch(this.value)" style="font-size:0.95rem;padding:10px 12px;" />
+          <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal()">Esc</button>
+        </div>
+        <div id="globalSearchResults" style="max-height:60vh;overflow-y:auto;"></div>
+      </div>
+    </div>`;
+  runGlobalSearch(_searchQuery);
+  setTimeout(() => { const el = document.getElementById("globalSearchInput"); if (el) { el.focus(); el.select(); } }, 20);
+}
+function runGlobalSearch(raw) {
+  _searchQuery = raw || "";
+  const q = _searchQuery.trim().toLowerCase();
+  const box = document.getElementById("globalSearchResults");
+  if (!box) return;
+  if (q.length < 2) {
+    _searchMatchedQs = [];
+    box.innerHTML = `<div class="empty-state" style="padding:20px;">Type at least 2 characters to search across all questions, explanations, topics, and study summaries.</div>`;
+    return;
+  }
+  const sumHits = [];
+  BUILTIN_SUMMARIES.forEach(s => {
+    const titleHit = (s.title + " " + s.subject + " " + (s.pearl || "")).toLowerCase().includes(q);
+    let secIdx = -1, secTitle = "";
+    (s.sections || []).some((sec, i) => {
+      const txt = (sec.heading || "") + " " + (sec.bullets || []).join(" ");
+      if (txt.replace(/<[^>]+>/g, " ").toLowerCase().includes(q)) { secIdx = i; secTitle = sec.heading || ""; return true; }
+      return false;
+    });
+    if (titleHit || secIdx >= 0) sumHits.push({ s, secIdx, secTitle });
+  });
+  const qHits = getAllQuestions().filter(item => {
+    const hay = `${item.question} ${item.subject} ${item.topic || ""} ${item.source || ""} ${item.explanation || ""} ${item.takeaway || ""}`.toLowerCase();
+    return hay.includes(q);
+  });
+  _searchMatchedQs = qHits;
+
+  let out = "";
+  if (sumHits.length) {
+    out += `<div class="builder-label" style="margin-top:4px;"><span>Summaries (${sumHits.length})</span></div><div style="display:flex;flex-direction:column;gap:5px;margin-bottom:12px;">`;
+    out += sumHits.slice(0, 8).map(h => `
+      <button class="sum-item" onclick="closeModal();selectedSummaryId='${esc(h.s.id)}';navigate('summaries');${h.secIdx >= 0 ? `setTimeout(()=>scrollToSec('${esc(h.s.id)}',${h.secIdx}),60);` : ""}">
+        <strong>${esc(h.s.title)}</strong>
+        <span style="font-size:11.5px;color:var(--text-soft);">${esc(h.s.subject)}${h.secTitle ? " &bull; Section: " + esc(h.secTitle) : ""}</span>
+      </button>`).join("");
+    out += `</div>`;
+  }
+  if (qHits.length) {
+    out += `<div class="builder-label"><span>Questions (${qHits.length})</span><button class="btn btn-sm btn-primary" onclick="launchSearchQuiz()">Quiz ${Math.min(qHits.length, 40)} Matching Qs</button></div><div style="display:flex;flex-direction:column;gap:5px;">`;
+    out += qHits.slice(0, 12).map((item, idx) => `
+      <button class="sum-item" onclick="launchSingleSearchQ(${idx})">
+        <strong style="font-size:12.5px;">${esc(item.question.slice(0, 140))}${item.question.length > 140 ? "&hellip;" : ""}</strong>
+        <span style="font-size:11px;color:var(--text-soft);">${esc(item.subject)} &bull; ${esc(item.type)} &bull; ${esc(item.source || "")}</span>
+      </button>`).join("");
+    if (qHits.length > 12) out += `<div style="font-size:11.5px;color:var(--text-soft);text-align:center;padding:6px;">Showing 12 of ${qHits.length} matches. Click &ldquo;Quiz Matching Qs&rdquo; to practice them.</div>`;
+    out += `</div>`;
+  }
+  if (!out) out = `<div class="empty-state" style="padding:20px;">No matches found for &ldquo;${esc(_searchQuery)}&rdquo;.</div>`;
+  box.innerHTML = out;
+}
+function launchSearchQuiz() {
+  if (!_searchMatchedQs.length) return;
+  const subset = _searchMatchedQs.slice(0, 40);
+  closeModal();
+  builder.mode = "tutor";
+  openStartModeModal(`Search: "${_searchQuery.trim()}"`, subset);
+}
+function launchSingleSearchQ(idx) {
+  const item = _searchMatchedQs[idx];
+  if (!item) return;
+  closeModal();
+  builder.mode = "tutor";
+  openStartModeModal(`${item.subject} — Quick Check`, [item]);
+}
+
+/* ==================== COUNTDOWNS & SCRATCHPAD ==================== */
 function renderCountdowns() {
   const all = getAllQuestions();
   const ans = all.filter(q => state.progress[q.id]);
   const cor = ans.filter(q => state.progress[q.id].status === "correct").length;
+  const wrg = ans.filter(q => state.progress[q.id].status === "wrong").length;
+  const remaining = (all.length - ans.length) + wrg;
   const acc = ans.length ? Math.round((cor / ans.length) * 100) : 0;
   const spotAns = all.filter(q => q.type === "Spotter" && state.progress[q.id]);
   const spotAcc = spotAns.length ? Math.round((spotAns.filter(q => state.progress[q.id].status === "correct").length / spotAns.length) * 100) : 0;
-  const today = new Date(); today.setHours(0,0,0,0);
+  const today = new Date(); today.setHours(0, 0, 0, 0);
+  const cds = Array.isArray(state.countdowns) ? state.countdowns : defaultCountdowns();
+
+  // Compute nearest upcoming exam for Qs/day pace
+  let nearestDays = null, nearestTitle = "";
+  cds.forEach(c => {
+    if (!c.date || !/^\d{4}-\d{2}-\d{2}$/.test(c.date)) return;
+    const t = new Date(c.date + "T00:00:00");
+    if (isNaN(t.getTime())) return;
+    const d = Math.ceil((t - today) / 86400000);
+    if (d > 0 && (nearestDays === null || d < nearestDays)) { nearestDays = d; nearestTitle = c.title; }
+  });
+  const pacePerDay = nearestDays ? Math.ceil(remaining / nearestDays) : null;
 
   return `
+    ${pacePerDay !== null ? `
+      <div class="why-box pearl" style="margin-bottom:14px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+        <div>
+          <strong class="lbl">Recommended Study Pace &mdash; ${esc(nearestTitle)} (${nearestDays} days left)</strong>
+          You have <strong>${remaining}</strong> unseen + wrong questions remaining. To finish &amp; clear them all in time, aim for <strong>${pacePerDay} Qs/day</strong>.
+        </div>
+        <button class="btn btn-sm btn-primary" onclick="state.prefs.dailyGoal=${Math.max(5, Math.min(200, pacePerDay))};saveState();toast('Daily goal updated to ${Math.max(5, Math.min(200, pacePerDay))} Qs/day!');render();">Set as Daily Goal</button>
+      </div>` : ""}
+
     <div class="countdown-grid">
-      ${(state.countdowns || defaultCountdowns()).map((c, idx) => {
-        const target = new Date(c.date + "T00:00:00");
-        const diff = Math.ceil((target - today) / 86400000);
-        const label = diff > 0 ? `${diff} days left` : diff === 0 ? "Today!" : `${Math.abs(diff)} days ago`;
+      ${cds.map((c, idx) => {
+        let label = "No date set", badgeCls = "badge-neutral";
+        if (c.date && /^\d{4}-\d{2}-\d{2}$/.test(c.date)) {
+          const target = new Date(c.date + "T00:00:00");
+          if (!isNaN(target.getTime())) {
+            const diff = Math.ceil((target - today) / 86400000);
+            label = diff > 0 ? `${diff} days left` : diff === 0 ? "Today!" : `${Math.abs(diff)} days ago`;
+            badgeCls = diff <= 14 && diff >= 0 ? "badge-danger" : diff <= 30 && diff > 14 ? "badge-warn" : "badge-neutral";
+          }
+        }
         return `
           <div class="card">
-            <div class="card-title"><span>${esc(c.title)}</span><span class="badge badge-neutral">${esc(c.note)}</span></div>
+            <div class="card-title">
+              <span>${esc(c.title)}</span>
+              <button class="btn btn-ghost btn-sm" title="Remove countdown" onclick="deleteCountdown(${idx})">&times;</button>
+            </div>
+            <span class="badge ${badgeCls}" style="margin-bottom:4px;">${esc(c.note || "Exam")}</span>
             <div class="cd-days">${label}</div>
             <label style="font-size:11.5px;color:var(--text-soft);display:block;margin-top:8px;">
               Edit date:
-              <input type="date" class="input" style="margin-top:4px;padding:6px 8px;" value="${esc(c.date)}" onchange="state.countdowns[${idx}].date=this.value;saveState();render();" />
+              <input type="date" class="input" style="margin-top:4px;padding:6px 8px;" value="${esc(c.date || "")}" onchange="state.countdowns[${idx}].date=this.value;saveState();render();" />
             </label>
           </div>`;
       }).join("")}
     </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <div class="card-title"><span>Add Custom Exam / Deadline</span></div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;">
+        <input class="input" id="cdNewTitle" placeholder="Title (e.g., EBL Presentation)" style="flex:1.2;min-width:160px;" />
+        <input class="input" id="cdNewDate" type="date" style="width:auto;" />
+        <input class="input" id="cdNewNote" placeholder="Short note (optional)" style="flex:1;min-width:140px;" />
+        <button class="btn btn-primary btn-sm" onclick="addCountdown()">+ Add</button>
+      </div>
+    </div>
+
     <div class="card">
       <div class="card-title"><span>Live Readiness vs. MMDP10 Pass Thresholds</span></div>
       <div style="display:flex;flex-direction:column;gap:12px;">
         <div>
           <div class="mini-progress-label"><span>Formative Pass (50% target) &mdash; Current overall accuracy</span><span>${acc}%</span></div>
-          <div class="bar-track" style="margin-top:4px;"><div class="bar-fill ${acc>=50?"success":"danger"}" style="width:${acc}%"></div></div>
+          <div class="bar-track" style="margin-top:4px;"><div class="bar-fill ${acc >= 50 ? "success" : "danger"}" style="width:${acc}%"></div></div>
         </div>
         <div>
           <div class="mini-progress-label"><span>Summative MCQ Pass (60% target) &mdash; Current overall accuracy</span><span>${acc}%</span></div>
-          <div class="bar-track" style="margin-top:4px;"><div class="bar-fill ${acc>=60?"success":acc>=50?"warn":"danger"}" style="width:${acc}%"></div></div>
+          <div class="bar-track" style="margin-top:4px;"><div class="bar-fill ${acc >= 60 ? "success" : acc >= 50 ? "warn" : "danger"}" style="width:${acc}%"></div></div>
         </div>
         <div>
           <div class="mini-progress-label"><span>Anatomy Spotter Min (30% target) &mdash; Spotter accuracy (${spotAns.length} done)</span><span>${spotAcc}%</span></div>
-          <div class="bar-track" style="margin-top:4px;"><div class="bar-fill ${spotAcc>=30?"success":"danger"}" style="width:${spotAcc}%"></div></div>
+          <div class="bar-track" style="margin-top:4px;"><div class="bar-fill ${spotAcc >= 30 ? "success" : "danger"}" style="width:${spotAcc}%"></div></div>
         </div>
       </div>
-    </div>
-  `;
+    </div>`;
 }
-
-/* Study Scratchpad */
-function renderNotes() {
-  const notes = state.notes || [];
-  return `
-    <div class="card" style="max-width:760px;">
-      <div class="card-title"><span>Personal Study Scratchpad</span><span class="badge badge-neutral">${notes.length} pinned</span></div>
-      <p style="font-size:12.5px;color:var(--text-soft);margin-top:0;">Jot down weak topics, professor slide notes, or quick reminders. Saved privately to your active profile.</p>
-      <div style="display:flex;gap:8px;margin-bottom:14px;">
-        <input class="input" id="newNoteInput" placeholder="e.g., Re-check keratinized epithelium intercellular space slide..." onkeydown="if(event.key==='Enter')addNote();" />
-        <button class="btn btn-primary" onclick="addNote()">Pin Note</button>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:8px;">
-        ${notes.length ? notes.map((n, i) => `
-          <div class="note-item">
-            <div><div>${esc(n.text)}</div><div style="font-size:10.5px;color:var(--text-soft);margin-top:3px;">${new Date(n.ts).toLocaleDateString("en-GB",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"})}</div></div>
-            <button class="btn btn-ghost btn-sm" onclick="state.notes.splice(${i},1);saveState();render();">&times;</button>
-          </div>`).join("") : `<div class="empty-state">No pinned notes yet.</div>`}
-      </div>
-    </div>
-  `;
+function addCountdown() {
+  const title = (document.getElementById("cdNewTitle")?.value || "").trim();
+  const date = (document.getElementById("cdNewDate")?.value || "").trim();
+  const note = (document.getElementById("cdNewNote")?.value || "").trim();
+  if (!title || !date) { toast("Enter both a title and date."); return; }
+  state.countdowns = Array.isArray(state.countdowns) ? state.countdowns : defaultCountdowns();
+  state.countdowns.push({ id: "cd-" + Date.now(), title, date, note: note || "Custom" });
+  saveState(); toast("Countdown added!"); render();
 }
-function addNote() {
-  const el = document.getElementById("newNoteInput");
-  const txt = (el && el.value || "").trim();
-  if (!txt) return;
-  state.notes = state.notes || [];
-  state.notes.unshift({ text: txt, ts: Date.now() });
+function deleteCountdown(idx) {
+  if (!Array.isArray(state.countdowns)) return;
+  state.countdowns.splice(idx, 1);
   saveState(); render();
 }
 
-/* ==================== ACCOUNTS / PROFILES ==================== */
+let noteFilter = { search: "", tag: "All" };
+function renderNotes() {
+  const notes = state.notes || [];
+  const tags = ["All", "General", ...getSubjects()];
+  const q = (noteFilter.search || "").trim().toLowerCase();
+  const filtered = notes.map((n, i) => ({ n, i })).filter(({ n }) => {
+    if (noteFilter.tag !== "All" && (n.tag || "General") !== noteFilter.tag) return false;
+    if (q && !(n.text || "").toLowerCase().includes(q) && !(n.tag || "").toLowerCase().includes(q)) return false;
+    return true;
+  });
+  return `
+    <div class="card" style="max-width:820px;">
+      <div class="card-title">
+        <span>Personal Study Scratchpad</span>
+        <span class="badge badge-neutral">${notes.filter(n => !n.done).length} active &bull; ${notes.length} total</span>
+      </div>
+      <p style="font-size:12.5px;color:var(--text-soft);margin-top:0;">Jot down weak topics, professor slide notes, or pin questions directly from the quiz arena. Saved privately to your active profile.</p>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+        <input class="input" id="newNoteInput" style="flex:1;min-width:200px;" placeholder="e.g., Re-check keratinized epithelium intercellular space slide..." onkeydown="if(event.key==='Enter')addNote();" />
+        <select class="input" id="newNoteTag" style="width:auto;">
+          <option value="General">General</option>
+          ${getSubjects().map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join("")}
+        </select>
+        <button class="btn btn-primary" onclick="addNote()">Pin Note</button>
+      </div>
+      ${notes.length ? `
+        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;align-items:center;">
+          <input class="input" id="noteSearchInput" style="max-width:260px;padding:6px 10px;font-size:12.5px;" value="${esc(noteFilter.search)}" placeholder="Filter notes..."
+            oninput="noteFilter.search=this.value;var p=this.selectionStart;render();var e=document.getElementById('noteSearchInput');if(e){e.focus();try{e.setSelectionRange(p,p);}catch(_){}}" />
+          <select class="input" style="width:auto;padding:6px 10px;font-size:12.5px;" onchange="noteFilter.tag=this.value;render();">
+            ${tags.map(t => `<option value="${esc(t)}" ${noteFilter.tag === t ? "selected" : ""}>${esc(t)}</option>`).join("")}
+          </select>
+        </div>` : ""}
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        ${filtered.length ? filtered.map(({ n, i }) => `
+          <div class="note-item" style="${n.done ? "opacity:0.6;" : ""}">
+            <label style="display:flex;align-items:flex-start;gap:9px;cursor:pointer;flex:1;min-width:0;">
+              <input type="checkbox" ${n.done ? "checked" : ""} onchange="toggleNoteDone(${i})" style="margin-top:3px;accent-color:var(--success);width:15px;height:15px;flex-shrink:0;" />
+              <div style="min-width:0;">
+                <div style="${n.done ? "text-decoration:line-through;" : ""}word-break:break-word;">${esc(n.text)}</div>
+                <div style="font-size:10.5px;color:var(--text-soft);margin-top:4px;display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                  <span class="badge badge-neutral" style="font-size:10px;padding:1px 6px;">${esc(n.tag || "General")}</span>
+                  <span>${new Date(n.ts).toLocaleDateString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })}</span>
+                </div>
+              </div>
+            </label>
+            <button class="btn btn-ghost btn-sm" onclick="deleteNote(${i})" title="Delete">&times;</button>
+          </div>`).join("") : `<div class="empty-state">${notes.length ? "No notes match this filter." : "No pinned notes yet."}</div>`}
+      </div>
+    </div>`;
+}
+function addNote() {
+  const el = document.getElementById("newNoteInput");
+  const tagEl = document.getElementById("newNoteTag");
+  const txt = (el && el.value || "").trim();
+  if (!txt) return;
+  state.notes = state.notes || [];
+  state.notes.unshift({ text: txt, tag: tagEl ? tagEl.value : "General", done: false, ts: Date.now() });
+  saveState(); render();
+}
+function toggleNoteDone(i) {
+  if (!state.notes || !state.notes[i]) return;
+  state.notes[i].done = !state.notes[i].done;
+  saveState(); render();
+}
+function deleteNote(i) {
+  if (!state.notes) return;
+  state.notes.splice(i, 1);
+  saveState(); render();
+}
+function pinQuestionToNotes(qid) {
+  const q = findQuestionById(qid);
+  if (!q) return;
+  state.notes = state.notes || [];
+  const text = `[${q.id}] ${q.question.slice(0, 110)}${q.question.length > 110 ? "…" : ""}${q.takeaway ? " — " + q.takeaway : ""}`;
+  state.notes.unshift({ text, tag: q.subject || "General", done: false, ts: Date.now() });
+  saveState();
+  toast("Pinned to Scratchpad!");
+}
+
+/* ==================== ACCOUNTS / PROFILES (OVERHAULED) ==================== */
+function _profileAnsweredCount(pid) {
+  if (pid === activeProfileId) return Object.keys(state.progress || {}).length;
+  try {
+    const raw = safeGet(DATA_PREFIX + pid);
+    if (!raw) return 0;
+    const d = JSON.parse(raw);
+    return Object.keys(d.progress || {}).length;
+  } catch (e) { return 0; }
+}
+
 function openAccountModal() {
   const root = document.getElementById("modalRoot");
+  if (!root) return;
   root.innerHTML = `
     <div class="modal-backdrop" onclick="if(event.target===this)closeModal();">
-      <div class="modal">
+      <div class="modal" role="dialog" aria-modal="true" style="max-width:480px;">
         <div class="card-title" style="margin-bottom:8px;">
-          <span>Optional User Accounts</span>
-          <button class="btn btn-ghost btn-sm" onclick="closeModal()">&times;</button>
+          <span>Manage Local Accounts</span>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal()">&times;</button>
         </div>
         <div class="why-box warn" style="font-size:12px;margin-bottom:12px;">
-          <strong class="lbl">How accounts work</strong>
-          Accounts are <strong>100% optional</strong> and stored locally in <strong>this browser</strong> so each person keeps their own progress, theme colors, and notes. To move your account to another device (laptop &harr; tablet &harr; phone), use <strong>Export / Import Profile</strong> in Settings.
+          <strong class="lbl">100% Private &amp; Local</strong>
+          Accounts are stored locally in <strong>this browser</strong> so each person keeps their own progress, Leitner schedule, theme, and notes. To sync across devices, use <strong>Export / Sync Code</strong> in Settings.
         </div>
 
-        <strong style="font-size:11.5px;text-transform:uppercase;color:var(--text-soft);letter-spacing:0.04em;display:block;margin-bottom:6px;">Switch Profile</strong>
+        <strong style="font-size:11.5px;text-transform:uppercase;color:var(--text-soft);letter-spacing:0.04em;display:block;margin-bottom:6px;">Profiles (${profiles.length})</strong>
         <div style="display:flex;flex-direction:column;gap:7px;margin-bottom:16px;">
           ${profiles.map(p => {
             const isAct = p.id === activeProfileId;
+            const bg = p.color || "#00557f";
+            const fg = avatarTextColor(bg);
+            const cnt = _profileAnsweredCount(p.id);
             return `
               <div class="profile-row ${isAct ? "active" : ""}">
-                <div style="display:flex;align-items:center;gap:9px;min-width:0;">
-                  <span class="avatar" style="background:${esc(p.color || "#00557f")};">${initials(p.name)}</span>
+                <div style="display:flex;align-items:center;gap:9px;min-width:0;flex:1;">
+                  <span class="avatar" style="background:${esc(bg)};color:${fg};">${esc(initials(p.name))}</span>
                   <div style="min-width:0;">
-                    <strong style="font-size:13px;display:block;">${esc(p.name)} ${p.pinHash ? "&#128274;" : ""}</strong>
-                    <span style="font-size:11px;color:var(--text-soft);">${p.isGuest ? "Default guest profile" : "Saved local profile"}</span>
+                    <strong style="font-size:13px;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(p.name)} ${p.pinHash ? `<span title="PIN protected">&#128274;</span>` : ""}</strong>
+                    <span style="font-size:11px;color:var(--text-soft);">${p.isGuest ? "Default guest" : "Local profile"} &bull; ${cnt} Qs answered</span>
                   </div>
                 </div>
-                <div style="display:flex;gap:5px;">
-                  ${isAct ? `<span class="badge badge-primary">Active</span>` : `<button class="btn btn-sm btn-primary" onclick="switchProfile('${esc(p.id)}')">Switch</button>`}
-                  ${!p.isGuest ? `<button class="btn btn-sm btn-danger-outline" onclick="deleteProfile('${esc(p.id)}')">&times;</button>` : ""}
+                <div style="display:flex;gap:4px;flex-shrink:0;">
+                  ${isAct ? `<span class="badge badge-primary">Active</span>` : `<button type="button" class="btn btn-sm btn-primary" onclick="switchProfile('${esc(p.id)}')">Switch</button>`}
+                  <button type="button" class="btn btn-sm btn-outline" onclick="openEditProfileModal('${esc(p.id)}')">Edit</button>
+                  ${!p.isGuest ? `<button type="button" class="btn btn-sm btn-danger-outline" onclick="deleteProfile('${esc(p.id)}')" title="Delete">&times;</button>` : ""}
                 </div>
               </div>`;
           }).join("")}
@@ -3824,103 +5009,207 @@ function openAccountModal() {
 
         <strong style="font-size:11.5px;text-transform:uppercase;color:var(--text-soft);letter-spacing:0.04em;display:block;margin-bottom:6px;">Create New Profile</strong>
         <div style="display:flex;flex-direction:column;gap:8px;">
-          <input class="input" id="newProfName" placeholder="Your name (e.g., Seif, Ahmed...)" maxlength="24" />
-          <input class="input" id="newProfPin" type="password" placeholder="Optional PIN / passcode (leave blank for none)" maxlength="12" />
+          <input class="input" id="newProfName" placeholder="Your name (e.g., Seif, Ahmed...)" maxlength="24" onkeydown="if(event.key==='Enter')createProfile();" />
+          <input class="input" id="newProfPin" type="password" inputmode="numeric" placeholder="Optional PIN / passcode (leave blank for none)" maxlength="16" />
           <div style="display:flex;align-items:center;justify-content:space-between;font-size:12.5px;">
             <span>Avatar color:</span>
-            <input type="color" id="newProfColor" value="${esc(state.theme.accent || "#00557f")}" style="width:40px;height:28px;border:none;background:none;cursor:pointer;" />
+            <input type="color" id="newProfColor" value="${esc(state.theme.accent || "#00557f")}" style="width:40px;height:28px;border:1px solid var(--border-strong);border-radius:6px;background:none;cursor:pointer;" />
           </div>
           ${activeProfileId === "guest" ? `
             <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;cursor:pointer;">
               <input type="checkbox" id="copyGuestData" checked style="accent-color:var(--primary);" />
               Copy my current Guest progress into this new account
             </label>` : ""}
-          <button class="btn btn-primary" onclick="createProfile()">Create &amp; Switch</button>
+          <button type="button" class="btn btn-primary" onclick="createProfile()">Create &amp; Switch</button>
         </div>
       </div>
-    </div>
-  `;
+    </div>`;
+}
+
+function openEditProfileModal(pid) {
+  const prof = profiles.find(p => p.id === pid);
+  if (!prof) return;
+  const openEditor = () => {
+    const root = document.getElementById("modalRoot");
+    if (!root) return;
+    root.innerHTML = `
+      <div class="modal-backdrop" onclick="if(event.target===this)openAccountModal();">
+        <div class="modal" role="dialog" aria-modal="true" style="max-width:420px;">
+          <div class="card-title" style="margin-bottom:8px;">
+            <span>Edit Profile</span>
+            <button type="button" class="btn btn-ghost btn-sm" onclick="openAccountModal()">&times;</button>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:9px;">
+            <label style="font-size:12px;font-weight:600;">Display Name
+              <input class="input" id="editProfName" value="${esc(prof.name)}" maxlength="24" style="margin-top:4px;" />
+            </label>
+            <div style="display:flex;align-items:center;justify-content:space-between;font-size:12.5px;font-weight:600;">
+              <span>Avatar Color</span>
+              <input type="color" id="editProfColor" value="${esc(prof.color || "#00557f")}" style="width:42px;height:30px;border:1px solid var(--border-strong);border-radius:6px;cursor:pointer;" />
+            </div>
+            <label style="font-size:12px;font-weight:600;">${prof.pinHash ? "New PIN (leave blank to keep current)" : "Set Optional PIN"}
+              <input class="input" id="editProfPin" type="password" inputmode="numeric" maxlength="16" placeholder="Leave blank to keep unchanged" style="margin-top:4px;" />
+            </label>
+            ${prof.pinHash ? `
+              <label style="display:flex;align-items:center;gap:7px;font-size:12.5px;cursor:pointer;color:var(--danger);">
+                <input type="checkbox" id="editRemovePin" style="accent-color:var(--danger);" />
+                Remove PIN protection
+              </label>` : ""}
+            <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+              <button type="button" class="btn btn-outline" onclick="openAccountModal()">Back</button>
+              <button type="button" class="btn btn-primary" onclick="saveEditProfile('${esc(prof.id)}')">Save Changes</button>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  };
+  if (prof.pinHash && pid !== activeProfileId) openPinModal(prof, "Verify PIN before editing this profile.", openEditor);
+  else openEditor();
+}
+
+function saveEditProfile(pid) {
+  const prof = profiles.find(p => p.id === pid);
+  if (!prof) return;
+  const name = (document.getElementById("editProfName")?.value || "").trim();
+  if (!name) { toast("Name cannot be empty."); return; }
+  const dup = profiles.some(p => p.id !== pid && p.name.toLowerCase() === name.toLowerCase());
+  if (dup) { toast("A profile with that name already exists."); return; }
+  prof.name = name;
+  prof.color = document.getElementById("editProfColor")?.value || prof.color || "#00557f";
+  const removePin = !!document.getElementById("editRemovePin")?.checked;
+  const newPin = (document.getElementById("editProfPin")?.value || "").trim();
+  if (removePin) prof.pinHash = "";
+  else if (newPin) prof.pinHash = hashPin(newPin);
+  saveProfiles();
+  updateSidebarStats();
+  toast("Profile updated!");
+  openAccountModal();
+  if (currentView === "settings" || currentView === "dashboard") render();
 }
 
 function closeModal() { document.getElementById("modalRoot").innerHTML = ""; }
 
-function createProfile() {
-  const nameEl = document.getElementById("newProfName");
-  const pinEl = document.getElementById("newProfPin");
-  const colorEl = document.getElementById("newProfColor");
-  const copyEl = document.getElementById("copyGuestData");
-  const name = (nameEl.value || "").trim();
-  if (!name) { toast("Enter a profile name first."); return; }
-  const id = "u_" + Date.now();
-  const prof = { id, name, color: colorEl.value || "#00557f", pinHash: hashPin((pinEl.value || "").trim()), isGuest: false, createdAt: Date.now() };
-  profiles.push(prof);
-  saveProfiles();
-  if (copyEl && copyEl.checked && activeProfileId === "guest") {
-    localStorage.setItem(DATA_PREFIX + id, JSON.stringify(state));
-  } else {
-    const fresh = defaultState();
-    fresh.theme.accent = prof.color;
-    localStorage.setItem(DATA_PREFIX + id, JSON.stringify(fresh));
-  }
-  activeProfileId = id;
-  localStorage.setItem(ACTIVE_KEY, id);
-  state = loadProfileData(id);
+function _finalizeProfileSwitch(pid, welcomeMsg) {
+  activeProfileId = pid;
+  safeSet(ACTIVE_KEY, pid);
+  state = loadProfileData(pid);
+  builder.minutesPerQ = state.prefs.minutesPerQ || 1;
   applyTheme();
   closeModal();
-  toast(`Welcome, ${name}!`);
-  navigate("dashboard");
+  toast(welcomeMsg);
+  if (currentView === "arena" || currentView === "report") navigate("dashboard");
+  else render();
+}
+
+function createProfile() {
+  const name = (document.getElementById("newProfName")?.value || "").trim();
+  const pin = (document.getElementById("newProfPin")?.value || "").trim();
+  const color = document.getElementById("newProfColor")?.value || "#00557f";
+  const copyGuest = !!(document.getElementById("copyGuestData")?.checked && activeProfileId === "guest");
+  if (!name) { toast("Enter a profile name first."); return; }
+  if (profiles.some(p => p.name.toLowerCase() === name.toLowerCase())) {
+    toast("A profile with that name already exists.");
+    return;
+  }
+  const doCreate = () => {
+    const id = "u_" + Date.now();
+    let payload;
+    if (copyGuest) {
+      payload = JSON.stringify(state);
+    } else {
+      const fresh = defaultState();
+      fresh.theme.accent = color;
+      payload = JSON.stringify(fresh);
+    }
+    // Transactional write: save profile data FIRST before adding to profiles list
+    if (!safeSet(DATA_PREFIX + id, payload)) {
+      toast("Storage full! Cannot create profile (free up space or remove custom images).");
+      return;
+    }
+    const prof = { id, name, color, pinHash: hashPin(pin), isGuest: false, createdAt: Date.now() };
+    profiles.push(prof);
+    if (!saveProfiles()) {
+      profiles = profiles.filter(p => p.id !== id);
+      safeRemove(DATA_PREFIX + id);
+      toast("Failed to save profile list. Browser storage may be restricted.");
+      return;
+    }
+    _finalizeProfileSwitch(id, `Welcome, ${name}!`);
+  };
+  guardActiveSessionThen(doCreate);
 }
 
 function switchProfile(pid) {
   const prof = profiles.find(p => p.id === pid);
-  if (!prof) return;
-  if (prof.pinHash) {
-    const entered = prompt(`Enter PIN / passcode for ${prof.name}:`);
-    if (entered === null) return;
-    if (hashPin(entered.trim()) !== prof.pinHash) { toast("Incorrect PIN."); return; }
-  }
-  saveState();
-  activeProfileId = pid;
-  localStorage.setItem(ACTIVE_KEY, pid);
-  state = loadProfileData(pid);
-  applyTheme();
-  closeModal();
-  toast(`Switched to ${prof.name}`);
-  navigate("dashboard");
+  if (!prof || pid === activeProfileId) return;
+  const doSwitch = () => {
+    guardActiveSessionThen(() => {
+      saveState();
+      _finalizeProfileSwitch(pid, `Switched to ${prof.name}`);
+    });
+  };
+  if (prof.pinHash) openPinModal(prof, `Enter PIN to switch to ${prof.name}.`, doSwitch);
+  else doSwitch();
 }
 
 function deleteProfile(pid) {
   const prof = profiles.find(p => p.id === pid);
   if (!prof || prof.isGuest) return;
-  if (!confirm(`Delete local profile "${prof.name}" and all its progress on this browser?`)) return;
-  profiles = profiles.filter(p => p.id !== pid);
-  saveProfiles();
-  localStorage.removeItem(DATA_PREFIX + pid);
-  if (activeProfileId === pid) {
-    activeProfileId = "guest";
-    localStorage.setItem(ACTIVE_KEY, "guest");
-    state = loadProfileData("guest");
-    applyTheme();
-  }
-  openAccountModal();
-  render();
+  const performDelete = () => {
+    openConfirmModal({
+      title: `Delete "${prof.name}"?`,
+      message: "All progress, notes, and custom settings for this local profile will be permanently removed from this browser.",
+      confirmText: "Delete Profile",
+      danger: true,
+      onConfirm: () => {
+        profiles = profiles.filter(p => p.id !== pid);
+        saveProfiles();
+        safeRemove(DATA_PREFIX + pid);
+        if (activeProfileId === pid) {
+          stopTimer();
+          activeSession = null;
+          document.body.classList.remove("focus-mode");
+          activeProfileId = "guest";
+          safeSet(ACTIVE_KEY, "guest");
+          state = loadProfileData("guest");
+          builder.minutesPerQ = state.prefs.minutesPerQ || 1;
+          applyTheme();
+          if (currentView === "arena" || currentView === "report") currentView = "dashboard";
+        }
+        toast(`Deleted profile "${prof.name}".`);
+        openAccountModal();
+        render();
+      }
+    });
+  };
+  if (prof.pinHash) openPinModal(prof, `Verify PIN to permanently delete ${prof.name}.`, performDelete);
+  else performDelete();
 }
 
-/* ==================== SETTINGS & SYNC ==================== */
+/* ==================== SETTINGS & SYNC (OVERHAULED) ==================== */
+let spotterMgrFilter = { search: "", missingOnly: false };
+
 function renderSettings() {
   const t = state.theme || defaultTheme();
   const customCount = (state.customQuestions || []).length;
   const prof = getActiveProfile();
   const ansCnt = Object.keys(state.progress || {}).length;
   const flagCnt = Object.keys(state.flagged || {}).filter(k => state.flagged[k]).length;
-  const studiedCnt = Object.keys(state.studiedSummaries || {}).filter(k => state.studiedSummaries[k]).length;
+  const studiedCnt = getStudiedCount();
   const sessCnt = (state.sessions || []).length;
+  const hasAnyResettable = (ansCnt + flagCnt + studiedCnt + sessCnt) > 0 || hasLabOrStreakStats();
+  const usedKb = getStorageUsageKb();
+  const maxKb = 5120;
+  const usedPct = Math.min(100, Math.round((usedKb / maxKb) * 100));
+  const usedCls = usedPct >= 85 ? "danger" : usedPct >= 60 ? "warn" : "success";
+  const spots = getAllQuestions().filter(q => q.type === "Spotter");
+  const withImg = spots.filter(q => !!getQuestionImage(q)).length;
 
   return `
     <div class="page-head">
       <div>
-        <h2>Settings, Appearance &amp; Sync</h2>
-        <p>Customize colors and text size, manage optional local accounts, import new JSON banks, and back up progress.</p>
+        <h2>Settings, Accounts &amp; Sync</h2>
+        <p>Customize theme &amp; quiz defaults, manage local profiles, monitor storage, and sync backups across devices.</p>
       </div>
     </div>
 
@@ -3931,15 +5220,15 @@ function renderSettings() {
         <div class="builder-section">
           <div class="builder-label"><span>Mode</span></div>
           <div class="pill-group">
-            <button class="pill ${t.mode==="light"?"active":""}" onclick="state.theme.mode='light';applyTheme();saveState();render();">Light Mode</button>
-            <button class="pill ${t.mode==="dark"?"active":""}" onclick="state.theme.mode='dark';applyTheme();saveState();render();">Dark Mode</button>
+            <button class="pill ${t.mode === "light" ? "active" : ""}" onclick="state.theme.mode='light';applyTheme();saveState();render();">Light Mode</button>
+            <button class="pill ${t.mode === "dark" ? "active" : ""}" onclick="state.theme.mode='dark';applyTheme();saveState();render();">Dark Mode</button>
           </div>
         </div>
 
         <div class="builder-section">
           <div class="builder-label"><span>Accent Color (Presets + Custom)</span></div>
           <div class="swatch-grid">
-            ${ACCENT_PRESETS.map(c => `<button class="swatch ${t.accent.toLowerCase()===c.hex.toLowerCase()?"active":""}" style="background:${c.hex};" title="${c.name}" onclick="state.theme.accent='${c.hex}';applyTheme();saveState();render();"></button>`).join("")}
+            ${ACCENT_PRESETS.map(c => `<button class="swatch ${t.accent.toLowerCase() === c.hex.toLowerCase() ? "active" : ""}" style="background:${c.hex};" title="${c.name}" onclick="state.theme.accent='${c.hex}';applyTheme();saveState();render();"></button>`).join("")}
             <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;margin-left:4px;cursor:pointer;">
               Custom:
               <input type="color" value="${esc(t.accent)}" oninput="state.theme.accent=this.value;applyTheme();" onchange="saveState();render();" style="width:34px;height:30px;border:1px solid var(--border-strong);border-radius:6px;padding:1px;cursor:pointer;" />
@@ -3951,51 +5240,73 @@ function renderSettings() {
           <div class="builder-section">
             <div class="builder-label"><span>Light Background Style</span></div>
             <div class="pill-group">
-              <button class="pill ${t.tint==="cool"?"active":""}" onclick="state.theme.tint='cool';applyTheme();saveState();render();">Cool Mist</button>
-              <button class="pill ${t.tint==="crisp"?"active":""}" onclick="state.theme.tint='crisp';applyTheme();saveState();render();">Crisp Neutral</button>
-              <button class="pill ${t.tint==="warm"?"active":""}" onclick="state.theme.tint='warm';applyTheme();saveState();render();">Warm Paper</button>
+              <button class="pill ${t.tint === "cool" ? "active" : ""}" onclick="state.theme.tint='cool';applyTheme();saveState();render();">Cool Mist</button>
+              <button class="pill ${t.tint === "crisp" ? "active" : ""}" onclick="state.theme.tint='crisp';applyTheme();saveState();render();">Crisp Neutral</button>
+              <button class="pill ${t.tint === "warm" ? "active" : ""}" onclick="state.theme.tint='warm';applyTheme();saveState();render();">Warm Paper</button>
             </div>
           </div>` : ""}
 
         <div class="builder-section" style="margin-bottom:0;">
           <div class="builder-label"><span>Text Size</span></div>
           <div class="pill-group">
-            <button class="pill ${t.fontSize===14?"active":""}" onclick="state.theme.fontSize=14;applyTheme();saveState();render();">Compact</button>
-            <button class="pill ${t.fontSize===15?"active":""}" onclick="state.theme.fontSize=15;applyTheme();saveState();render();">Standard</button>
-            <button class="pill ${t.fontSize===17?"active":""}" onclick="state.theme.fontSize=17;applyTheme();saveState();render();">Large</button>
+            <button class="pill ${t.fontSize === 14 ? "active" : ""}" onclick="state.theme.fontSize=14;applyTheme();saveState();render();">Compact</button>
+            <button class="pill ${t.fontSize === 15 ? "active" : ""}" onclick="state.theme.fontSize=15;applyTheme();saveState();render();">Standard</button>
+            <button class="pill ${t.fontSize === 17 ? "active" : ""}" onclick="state.theme.fontSize=17;applyTheme();saveState();render();">Large</button>
           </div>
         </div>
       </div>
 
       <div class="card">
-        <div class="card-title"><span>Account &amp; Sync</span><span class="badge badge-primary">${esc(prof.name)}</span></div>
-        <p style="font-size:12.5px;color:var(--text-soft);margin-top:0;">Create an optional local account (with optional PIN) to separate progress on a shared device. Export your profile JSON to sync across your Windows laptop, MatePad, and iPhone.</p>
+        <div class="card-title">
+          <span>Account &amp; Cross-Device Sync</span>
+          <span class="badge badge-primary">${esc(prof.name)}${prof.pinHash ? " &#128274;" : ""}</span>
+        </div>
+        <p style="font-size:12.5px;color:var(--text-soft);margin-top:0;">Manage local accounts (edit name, color, PIN) or move your progress between laptop, tablet, and phone via JSON or a Quick Sync Code.</p>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
           <button class="btn btn-primary" onclick="openAccountModal()">Manage / Switch Account</button>
+          <button class="btn btn-outline" onclick="openEditProfileModal('${esc(prof.id)}')">Edit Current</button>
         </div>
-        <div class="builder-label"><span>Profile Backup &amp; Restore</span></div>
-        <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px;">
-          <button class="btn btn-outline" onclick="exportBackup()">Download Profile Backup (.json)</button>
-          <label class="btn btn-outline">
+
+        <div class="builder-label"><span>Backup &amp; Restore</span></div>
+        <div style="display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px;">
+          <button class="btn btn-sm btn-outline" onclick="exportBackup()">Download Profile (.json)</button>
+          ${profiles.length > 1 ? `<button class="btn btn-sm btn-outline" onclick="exportAllProfiles()">Export All (${profiles.length})</button>` : ""}
+          <label class="btn btn-sm btn-outline">
             Restore Backup (.json)
             <input type="file" accept=".json" style="display:none;" onchange="restoreBackup(this)" />
           </label>
+          <button class="btn btn-sm btn-primary" onclick="openSyncCodeModal()">Quick Sync Code</button>
         </div>
-        <div class="builder-label"><span>Quiz Preferences</span></div>
+
+        <div class="builder-label"><span>Browser Storage Usage</span><span>${usedKb} KB / ~${maxKb} KB (${usedPct}%)</span></div>
+        <div class="bar-track" style="margin-bottom:14px;"><div class="bar-fill ${usedCls}" style="width:${usedPct}%"></div></div>
+
+        <div class="builder-label"><span>Quiz &amp; Study Preferences</span></div>
         <label class="toggle-row">
           <span>Show keyboard shortcut hint</span>
-          <input type="checkbox" ${state.prefs.showShortcuts!==false?"checked":""} onchange="state.prefs.showShortcuts=this.checked;saveState();" />
+          <input type="checkbox" ${state.prefs.showShortcuts !== false ? "checked" : ""} onchange="state.prefs.showShortcuts=this.checked;saveState();" />
         </label>
         <label class="toggle-row">
           <span>Auto-expand wrong answers in report</span>
-          <input type="checkbox" ${state.prefs.autoExpandWrong!==false?"checked":""} onchange="state.prefs.autoExpandWrong=this.checked;saveState();" />
+          <input type="checkbox" ${state.prefs.autoExpandWrong !== false ? "checked" : ""} onchange="state.prefs.autoExpandWrong=this.checked;saveState();" />
         </label>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;font-size:13px;">
+          <span>Default exam time per question</span>
+          <select class="input" style="width:auto;padding:4px 8px;" onchange="state.prefs.minutesPerQ=Number(this.value);builder.minutesPerQ=Number(this.value);saveState();">
+            ${[0.5, 1, 1.5, 2].map(m => `<option value="${m}" ${(state.prefs.minutesPerQ || 1) === m ? "selected" : ""}>${m} min</option>`).join("")}
+          </select>
+        </div>
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:6px 0;font-size:13px;">
+          <span>Daily goal (questions / day)</span>
+          <input type="number" class="input" min="5" max="300" step="5" value="${state.prefs.dailyGoal || 20}" style="width:82px;padding:4px 8px;"
+            onchange="state.prefs.dailyGoal=Math.max(5,Math.min(300,Number(this.value)||20));saveState();toast('Daily goal saved!');" />
+        </div>
       </div>
 
       <div class="card">
         <div class="card-title"><span>Import New Questions (JSON)</span><span class="badge badge-primary">${customCount} custom added</span></div>
-        <p style="font-size:12.5px;color:var(--text-soft);margin-top:0;">Add new lecture banks anytime without editing GitHub. Paste a JSON array or upload a <code>.json</code> file.</p>
-        <textarea class="input" id="importJsonBox" rows="6" placeholder='[{"id":"custom-1","subject":"Pharmacology","type":"MCQ","source":"Lecture 4","sourceGroup":"Summaries",...}]'></textarea>
+        <p style="font-size:12.5px;color:var(--text-soft);margin-top:0;">Add new lecture banks anytime (supports MCQ, True/False, SAP, and labelled Spotters). Paste a JSON array or upload a <code>.json</code> file.</p>
+        <textarea class="input" id="importJsonBox" rows="5" placeholder='[{"id":"custom-1","subject":"Pharmacology","type":"MCQ","source":"Lecture 4","sourceGroup":"Summaries","question":"...","options":["A","B"],"answer":0}]'></textarea>
         <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:9px;">
           <button class="btn btn-primary" onclick="importQuestionsFromBox()">Import JSON</button>
           <label class="btn btn-outline">
@@ -4009,7 +5320,7 @@ function renderSettings() {
       <div class="card" style="display:flex;flex-direction:column;justify-content:space-between;gap:12px;">
         <div>
           <div class="card-title"><span>Reset Study Progress</span><span class="badge badge-neutral">${esc(prof.name)}</span></div>
-          <p style="font-size:12.5px;color:var(--text-soft);margin-top:0;">Clear your study progress for the active profile without touching your custom questions, spotter images, theme colors, or personal notes.</p>
+          <p style="font-size:12.5px;color:var(--text-soft);margin-top:0;">Clear study progress for the active profile without touching custom questions, spotter images, theme colors, or personal notes.</p>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
             <div style="padding:9px 11px;border-radius:var(--radius-sm);background:var(--surface-2);border:1px solid var(--border);font-size:12px;">
               <strong style="display:block;font-size:1.1rem;">${ansCnt}</strong>
@@ -4025,52 +5336,63 @@ function renderSettings() {
             </div>
             <div style="padding:9px 11px;border-radius:var(--radius-sm);background:var(--surface-2);border:1px solid var(--border);font-size:12px;">
               <strong style="display:block;font-size:1.1rem;">${sessCnt}</strong>
-              <span style="color:var(--text-soft);">Saved quiz sessions</span>
+              <span style="color:var(--text-soft);">Sessions &bull; ${state.pomoCount || 0} pomos</span>
             </div>
           </div>
         </div>
         <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding-top:8px;border-top:1px solid var(--border);">
           <span style="font-size:11.5px;color:var(--text-soft);">You can choose exactly what to clear.</span>
-          <button class="btn btn-danger-outline" onclick="openResetProgressModal()" ${(ansCnt + flagCnt + studiedCnt + sessCnt) === 0 ? "disabled" : ""}>Reset Study Progress&hellip;</button>
+          <button class="btn btn-danger-outline" onclick="openResetProgressModal()" ${!hasAnyResettable ? "disabled" : ""}>Reset Study Progress&hellip;</button>
         </div>
       </div>
 
-      <div class="card" style="grid-column:1 / -1;">
-        ${(() => {
-          const spots = getAllQuestions().filter(q => q.type === "Spotter");
-          const withImg = spots.filter(q => !!getQuestionImage(q)).length;
-          return `
-            <div class="card-title">
-              <span>Spotter Slide Images Manager</span>
-              <span class="badge ${withImg === spots.length && spots.length ? "badge-success" : "badge-warn"}">${withImg} / ${spots.length} attached</span>
-            </div>
-            <p style="font-size:12.5px;color:var(--text-soft);margin-top:0;">
-              Attach the real microscope/morphology slides from your Drive <code>Spotter</code> folder (<code>spotter revision g. histology.pdf</code>, <code>A morph quiz.pdf</code>, <code>B morph quiz.pdf</code>) to each Spotter question. Click any thumbnail to zoom.
-            </p>
-            <div class="img-mgr-list">
-              ${spots.map(q => {
-                const img = getQuestionImage(q);
-                return `
-                  <div class="img-mgr-row">
-                    <div class="img-mgr-thumb">
-                      ${img ? `<img src="${esc(img.src)}" alt="${esc(q.id)}" onclick="openImageLightbox('${esc(q.id)}')" />` : "No image"}
-                    </div>
-                    <div class="img-mgr-info">
-                      <strong><code>${esc(q.id)}</code> &mdash; ${esc(q.subject)} (${esc(q.topic || "Spotter")})</strong>
-                      <span>${esc(q.question.replace("[Practical Spotter] ", ""))}</span>
-                    </div>
-                    <div class="img-mgr-actions">
-                      <button type="button" class="btn btn-sm ${img ? "btn-outline" : "btn-primary"}" onclick="openImageModal('${esc(q.id)}')">${img ? "Change" : "Attach"}</button>
-                      ${img && img.isCustom ? `<button type="button" class="btn btn-sm btn-danger-outline" onclick="removeQuestionImage('${esc(q.id)}')">Remove</button>` : ""}
-                    </div>
-                  </div>`;
-              }).join("") || `<div class="empty-state">No Spotter questions found.</div>`}
-            </div>`;
-        })()}
-      </div>
+      <details class="card" style="grid-column:1 / -1;padding:0;" ontoggle="if(this.open)filterSpotterManager();">
+        <summary style="cursor:pointer;list-style:none;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700;font-size:0.98rem;">
+          <span>Spotter Slide Images Manager <span style="font-size:12px;font-weight:500;color:var(--text-soft);">(click to expand)</span></span>
+          <span class="badge ${withImg === spots.length && spots.length ? "badge-success" : "badge-warn"}">${withImg} / ${spots.length} attached</span>
+        </summary>
+        <div style="padding:0 20px 18px;border-top:1px solid var(--border);">
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0;">
+            <input class="input" id="spotMgrSearch" style="max-width:300px;padding:6px 10px;font-size:12.5px;" value="${esc(spotterMgrFilter.search)}" placeholder="Search spotters by ID, subject, topic..." oninput="spotterMgrFilter.search=this.value;filterSpotterManager();" />
+            <label style="display:inline-flex;align-items:center;gap:6px;font-size:12.5px;cursor:pointer;">
+              <input type="checkbox" ${spotterMgrFilter.missingOnly ? "checked" : ""} onchange="spotterMgrFilter.missingOnly=this.checked;filterSpotterManager();" style="accent-color:var(--primary);" />
+              Show missing images only (${spots.length - withImg})
+            </label>
+          </div>
+          <div class="img-mgr-list" id="spotMgrList"></div>
+        </div>
+      </details>
+    </div>`;
+}
 
-    </div>
-  `;
+function filterSpotterManager() {
+  const box = document.getElementById("spotMgrList");
+  if (!box) return;
+  const q = (spotterMgrFilter.search || "").trim().toLowerCase();
+  const spots = getAllQuestions().filter(item => {
+    if (item.type !== "Spotter") return false;
+    const img = getQuestionImage(item);
+    if (spotterMgrFilter.missingOnly && img) return false;
+    if (q && !`${item.id} ${item.subject} ${item.topic || ""} ${item.question}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  box.innerHTML = spots.map(item => {
+    const img = getQuestionImage(item);
+    return `
+      <div class="img-mgr-row">
+        <div class="img-mgr-thumb">
+          ${img ? `<img loading="lazy" src="${esc(img.src)}" alt="${esc(item.id)}" onclick="openImageLightbox('${esc(item.id)}')" />` : "No image"}
+        </div>
+        <div class="img-mgr-info">
+          <strong><code>${esc(item.id)}</code> &mdash; ${esc(item.subject)} (${esc(item.topic || "Spotter")})</strong>
+          <span>${esc(item.question.replace("[Practical Spotter] ", ""))}</span>
+        </div>
+        <div class="img-mgr-actions">
+          <button type="button" class="btn btn-sm ${img ? "btn-outline" : "btn-primary"}" onclick="openImageModal('${esc(item.id)}')">${img ? "Change" : "Attach"}</button>
+          ${img && img.isCustom ? `<button type="button" class="btn btn-sm btn-danger-outline" onclick="removeQuestionImage('${esc(item.id)}')">Remove</button>` : ""}
+        </div>
+      </div>`;
+  }).join("") || `<div class="empty-state">No Spotter questions match this filter.</div>`;
 }
 
 function importQuestionsRaw(text) {
@@ -4078,26 +5400,34 @@ function importQuestionsRaw(text) {
     const arr = JSON.parse(text);
     if (!Array.isArray(arr)) throw new Error("Root must be a JSON array.");
     const existingIds = new Set(getAllQuestions().map(q => q.id));
-    let added = 0;
+    let added = 0, skipped = 0;
     arr.forEach((q, idx) => {
-      if (!q.question || !q.subject || !q.type) return;
-      if (q.type !== "SAP" && (!Array.isArray(q.options) || typeof q.answer !== "number")) return;
-      if (q.type === "SAP" && !Array.isArray(q.rubric)) return;
+      if (!q || typeof q !== "object" || !q.question || !q.subject || !q.type) { skipped++; return; }
+      const isLabelled = Array.isArray(q.labels) && q.labels.length > 0 && Array.isArray(q.rubric);
+      if (q.type === "SAP" || isLabelled) {
+        if (!Array.isArray(q.rubric) || !q.rubric.length) { skipped++; return; }
+      } else {
+        if (!Array.isArray(q.options) || q.options.length < 2 || typeof q.answer !== "number" || q.answer < 0 || q.answer >= q.options.length) { skipped++; return; }
+      }
       let id = q.id || `custom-${Date.now()}-${idx}`;
       while (existingIds.has(id)) id += "-x";
       q.id = id;
       q.source = q.source || "Custom Import";
       q.sourceGroup = q.sourceGroup === "MMDP10 Exams" ? "MMDP10 Exams" : "Summaries";
-      if (q.type !== "SAP" && !Array.isArray(q.optionNotes)) {
+      if (!isLabelled && q.type !== "SAP" && (!Array.isArray(q.optionNotes) || q.optionNotes.length !== q.options.length)) {
         q.optionNotes = q.options.map((_, i) => i === q.answer ? "Correct." : "Incorrect.");
       }
       state.customQuestions.push(q);
       existingIds.add(id);
       added++;
     });
-    if (!added) { toast("No valid questions found."); return; }
-    saveState(); toast(`Imported ${added} question(s)!`); render();
-  } catch (e) { alert("Invalid JSON: " + e.message); }
+    if (!added) { toast("No valid questions found in JSON."); return; }
+    saveState();
+    toast(`Imported ${added} question(s)${skipped ? ` (${skipped} skipped)` : ""}!`);
+    render();
+  } catch (e) {
+    openConfirmModal({ title: "Invalid JSON", message: e.message, confirmText: "OK", hideCancel: true });
+  }
 }
 function importQuestionsFromBox() {
   const val = (document.getElementById("importJsonBox")?.value || "").trim();
@@ -4105,65 +5435,250 @@ function importQuestionsFromBox() {
   importQuestionsRaw(val);
 }
 function importQuestionsFile(input) {
-  const f = input.files[0]; if (!f) return;
-  const r = new FileReader(); r.onload = () => importQuestionsRaw(r.result); r.readAsText(f);
+  const f = input.files && input.files[0];
+  if (!f) return;
+  const r = new FileReader();
+  r.onload = () => { input.value = ""; importQuestionsRaw(r.result); };
+  r.readAsText(f);
 }
 function clearCustomQuestions() {
-  if (!confirm(`Delete all custom imported questions? Built-in ${BUILTIN_QUESTIONS.length} questions remain safe.`)) return;
-  state.customQuestions = []; saveState(); toast("Custom questions cleared."); render();
+  openConfirmModal({
+    title: "Clear Custom Questions?",
+    message: `Delete all custom imported questions? Built-in ${BUILTIN_QUESTIONS.length} questions remain completely safe.`,
+    confirmText: "Clear Custom",
+    danger: true,
+    onConfirm: () => { state.customQuestions = []; saveState(); toast("Custom questions cleared."); render(); }
+  });
+}
+
+function _triggerJsonDownload(obj, filename) {
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 function exportBackup() {
   const prof = getActiveProfile();
-  const payload = { profileName: prof.name, exportedAt: new Date().toISOString(), data: state };
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = `mmdp10-${prof.name.toLowerCase().replace(/[^a-z0-9]+/g,"-")}-${new Date().toISOString().slice(0,10)}.json`;
-  a.click();
-  toast("Backup downloaded!");
+  const payload = { version: 12, profileName: prof.name, profileColor: prof.color || "#00557f", exportedAt: new Date().toISOString(), data: state };
+  _triggerJsonDownload(payload, `mmdp10-${slugifyFilename(prof.name)}-${todayKey()}.json`);
+  toast("Profile backup downloaded!");
 }
+function exportAllProfiles() {
+  saveState();
+  const allData = {};
+  profiles.forEach(p => { allData[p.id] = loadProfileData(p.id); });
+  const payload = { version: 12, multiProfile: true, exportedAt: new Date().toISOString(), profiles, allData };
+  _triggerJsonDownload(payload, `mmdp10-all-profiles-${todayKey()}.json`);
+  toast(`Exported all ${profiles.length} profiles!`);
+}
+
+let _pendingRestore = null;
 function restoreBackup(input) {
-  const f = input.files[0]; if (!f) return;
+  const f = input.files && input.files[0];
+  if (!f) return;
   const r = new FileReader();
   r.onload = () => {
+    input.value = "";
     try {
       const parsed = JSON.parse(r.result);
+      if (parsed && parsed.multiProfile && Array.isArray(parsed.profiles) && parsed.allData) {
+        openConfirmModal({
+          title: `Restore All ${parsed.profiles.length} Profiles?`,
+          message: "This will replace your current local profile list on this browser with the profiles from this backup file.",
+          confirmText: "Restore All",
+          danger: true,
+          onConfirm: () => {
+            stopTimer(); activeSession = null; document.body.classList.remove("focus-mode");
+            let ok = true;
+            parsed.profiles.forEach(p => {
+              if (!safeSet(DATA_PREFIX + p.id, JSON.stringify(parsed.allData[p.id] || defaultState()))) ok = false;
+            });
+            if (!ok) { toast("Storage full during multi-profile restore."); return; }
+            profiles = parsed.profiles.length ? parsed.profiles : loadProfiles();
+            saveProfiles();
+            _finalizeProfileSwitch(profiles[0].id, "All profiles restored!");
+          }
+        });
+        return;
+      }
       const data = parsed.data || parsed;
-      state = Object.assign(defaultState(), data, {
-        theme: Object.assign(defaultTheme(), data.theme || {}),
-        prefs: Object.assign(defaultPrefs(), data.prefs || {}),
-        questionImages: data.questionImages && typeof data.questionImages === "object" ? data.questionImages : {},
-        countdowns: Array.isArray(data.countdowns) && data.countdowns.length ? data.countdowns : defaultCountdowns()
-      });
-      saveState(); applyTheme(); toast("Backup restored into current profile!"); navigate("dashboard");
-    } catch (e) { alert("Invalid backup file: " + e.message); }
+      if (!data || typeof data !== "object") throw new Error("Unrecognized backup format.");
+      _pendingRestore = { name: parsed.profileName || "Imported", color: parsed.profileColor || "#00557f", data };
+      openRestoreChoiceModal();
+    } catch (e) {
+      openConfirmModal({ title: "Invalid Backup File", message: e.message, confirmText: "OK", hideCancel: true });
+    }
   };
   r.readAsText(f);
 }
-function resetProgress() {
-  openResetProgressModal();
+
+function openRestoreChoiceModal() {
+  if (!_pendingRestore) return;
+  const prof = getActiveProfile();
+  const root = document.getElementById("modalRoot");
+  if (!root) return;
+  const ansCnt = Object.keys(_pendingRestore.data.progress || {}).length;
+  root.innerHTML = `
+    <div class="modal-backdrop" onclick="if(event.target===this){_pendingRestore=null;closeModal();}">
+      <div class="modal" role="dialog" aria-modal="true" style="max-width:440px;">
+        <div class="card-title" style="margin-bottom:6px;">
+          <span>Restore Backup &mdash; ${esc(_pendingRestore.name)}</span>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="_pendingRestore=null;closeModal();">&times;</button>
+        </div>
+        <p style="font-size:12.5px;color:var(--text-soft);margin:0 0 14px;">Backup contains <strong>${ansCnt}</strong> answered questions. How would you like to restore it?</p>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <button type="button" class="btn btn-primary" onclick="applyRestoreChoice('new')">Import as a New Profile (&ldquo;${esc(_pendingRestore.name)}&rdquo;)</button>
+          <button type="button" class="btn btn-danger-outline" onclick="applyRestoreChoice('overwrite')">Overwrite Active Profile (&ldquo;${esc(prof.name)}&rdquo;)</button>
+          <button type="button" class="btn btn-ghost" onclick="_pendingRestore=null;closeModal();">Cancel</button>
+        </div>
+      </div>
+    </div>`;
+}
+function applyRestoreChoice(mode) {
+  if (!_pendingRestore) return;
+  const { name, color, data } = _pendingRestore;
+  _pendingRestore = null;
+  const merged = Object.assign(defaultState(), data, {
+    theme: Object.assign(defaultTheme(), data.theme || {}),
+    prefs: Object.assign(defaultPrefs(), data.prefs || {}),
+    questionImages: data.questionImages && typeof data.questionImages === "object" ? data.questionImages : {},
+    countdowns: Array.isArray(data.countdowns) && data.countdowns.length ? data.countdowns : defaultCountdowns()
+  });
+  stopTimer(); activeSession = null; document.body.classList.remove("focus-mode");
+  if (mode === "new") {
+    let finalName = name || "Imported";
+    let n = 2;
+    while (profiles.some(p => p.name.toLowerCase() === finalName.toLowerCase())) finalName = `${name} (${n++})`;
+    const id = "u_" + Date.now();
+    if (!safeSet(DATA_PREFIX + id, JSON.stringify(merged))) { toast("Storage full! Cannot import as new profile."); closeModal(); return; }
+    profiles.push({ id, name: finalName, color, pinHash: "", isGuest: false, createdAt: Date.now() });
+    saveProfiles();
+    _finalizeProfileSwitch(id, `Imported as new profile "${finalName}"!`);
+  } else {
+    state = merged;
+    if (!saveState()) return;
+    applyTheme();
+    builder.minutesPerQ = state.prefs.minutesPerQ || 1;
+    closeModal();
+    toast("Backup restored into active profile!");
+    navigate("dashboard");
+  }
 }
 
+/* Quick Sync Code (lightweight Base64 text, excludes heavy images/custom Qs) */
+function _toBase64Utf8(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = "";
+  bytes.forEach(b => bin += String.fromCharCode(b));
+  return btoa(bin);
+}
+function _fromBase64Utf8(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return new TextDecoder().decode(bytes);
+}
+function openSyncCodeModal() {
+  const slim = {
+    v: 12,
+    p: state.progress || {},
+    f: state.flagged || {},
+    s: state.studiedSummaries || {},
+    se: (state.sessions || []).slice(0, 20),
+    t: state.theme || defaultTheme(),
+    pr: state.prefs || defaultPrefs(),
+    n: state.notes || [],
+    c: state.countdowns || defaultCountdowns(),
+    st: { pc: state.pomoCount || 0, mb: state.matchBest || {}, db: state.drillBest || 0, sk: state.streak || 0, ls: state.lastStudyDate || "", dc: state.dailyCount || 0, dd: state.dailyDate || "" }
+  };
+  const code = _toBase64Utf8(JSON.stringify(slim));
+  const root = document.getElementById("modalRoot");
+  if (!root) return;
+  root.innerHTML = `
+    <div class="modal-backdrop" onclick="if(event.target===this)closeModal();">
+      <div class="modal" role="dialog" aria-modal="true" style="max-width:540px;">
+        <div class="card-title" style="margin-bottom:6px;">
+          <span>Quick Sync Code</span>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal()">&times;</button>
+        </div>
+        <p style="font-size:12px;color:var(--text-soft);margin:0 0 10px;">Copy this code and paste it on another device (excludes custom Spotter images &amp; custom JSON banks to stay tiny). For full backups including images, download the <code>.json</code> file.</p>
+        <div class="builder-label"><span>Your Code (Copy)</span><button type="button" class="btn btn-sm btn-primary" onclick="copySyncCode()">Copy Code</button></div>
+        <textarea class="input" id="syncOutBox" rows="3" readonly style="font-size:11px;font-family:ui-monospace,monospace;">${esc(code)}</textarea>
+        <div class="builder-label" style="margin-top:12px;"><span>Paste Code from Another Device</span></div>
+        <textarea class="input" id="syncInBox" rows="3" placeholder="Paste sync code here..." style="font-size:11px;font-family:ui-monospace,monospace;"></textarea>
+        <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:12px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal()">Close</button>
+          <button type="button" class="btn btn-primary" onclick="importSyncCode()">Apply Sync Code</button>
+        </div>
+      </div>
+    </div>`;
+}
+function copySyncCode() {
+  const el = document.getElementById("syncOutBox");
+  if (!el) return;
+  el.select();
+  try { navigator.clipboard.writeText(el.value); toast("Sync code copied!"); }
+  catch (e) { document.execCommand("copy"); toast("Sync code copied!"); }
+}
+function importSyncCode() {
+  const raw = (document.getElementById("syncInBox")?.value || "").trim();
+  if (!raw) { toast("Paste a sync code first."); return; }
+  try {
+    const obj = JSON.parse(_fromBase64Utf8(raw));
+    if (!obj || typeof obj !== "object" || !obj.p) throw new Error("Invalid sync code.");
+    state.progress = obj.p || {};
+    state.flagged = obj.f || {};
+    state.studiedSummaries = obj.s || {};
+    state.sessions = Array.isArray(obj.se) ? obj.se : [];
+    state.theme = Object.assign(defaultTheme(), obj.t || {});
+    state.prefs = Object.assign(defaultPrefs(), obj.pr || {});
+    state.notes = Array.isArray(obj.n) ? obj.n : [];
+    if (Array.isArray(obj.c) && obj.c.length) state.countdowns = obj.c;
+    if (obj.st) {
+      state.pomoCount = obj.st.pc || 0;
+      state.matchBest = obj.st.mb || {};
+      state.drillBest = obj.st.db || 0;
+      state.streak = obj.st.sk || 0;
+      state.lastStudyDate = obj.st.ls || "";
+      state.dailyCount = obj.st.dc || 0;
+      state.dailyDate = obj.st.dd || "";
+    }
+    builder.minutesPerQ = state.prefs.minutesPerQ || 1;
+    saveState(); applyTheme(); closeModal();
+    toast("Synced successfully!");
+    render();
+  } catch (e) {
+    toast("Invalid sync code — check that you copied the entire string.");
+  }
+}
+
+function resetProgress() { openResetProgressModal(); }
 function openResetProgressModal() {
   const root = document.getElementById("modalRoot");
   const prof = getActiveProfile();
   const ansCnt = Object.keys(state.progress || {}).length;
   const flagCnt = Object.keys(state.flagged || {}).filter(k => state.flagged[k]).length;
-  const studiedCnt = Object.keys(state.studiedSummaries || {}).filter(k => state.studiedSummaries[k]).length;
+  const studiedCnt = getStudiedCount();
   const sessCnt = (state.sessions || []).length;
+  const labHas = hasLabOrStreakStats();
   root.innerHTML = `
     <div class="modal-backdrop" onclick="if(event.target===this)closeModal()">
       <div class="modal" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle">
         <div class="card-title" style="margin-bottom:6px;">
           <span id="resetModalTitle">Reset Study Progress</span>
-          <button class="btn btn-ghost btn-sm" onclick="closeModal()" aria-label="Close">&times;</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal()" aria-label="Close">&times;</button>
         </div>
         <p style="font-size:13px;color:var(--text-soft);margin:0 0 12px;">
-          Choose what to clear for <strong>${esc(prof.name)}</strong>. This action cannot be undone unless you downloaded a backup first.
+          Choose what to clear for <strong>${esc(prof.name)}</strong>. This cannot be undone unless you downloaded a backup first.
         </p>
         <div style="display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:var(--radius-sm);background:var(--surface-2);border:1px solid var(--border);margin-bottom:12px;">
           <label class="toggle-row">
-            <span>Answered history &amp; accuracy <small style="color:var(--text-soft);">(${ansCnt})</small></span>
+            <span>Answered history &amp; Leitner schedule <small style="color:var(--text-soft);">(${ansCnt})</small></span>
             <input type="checkbox" id="rstProgress" ${ansCnt ? "checked" : ""} />
           </label>
           <label class="toggle-row">
@@ -4175,8 +5690,8 @@ function openResetProgressModal() {
             <input type="checkbox" id="rstSummaries" ${studiedCnt ? "checked" : ""} />
           </label>
           <label class="toggle-row">
-            <span>Session history &amp; Study Lab stats <small style="color:var(--text-soft);">(${sessCnt} sessions)</small></span>
-            <input type="checkbox" id="rstSessions" ${sessCnt ? "checked" : ""} />
+            <span>Sessions, Streak &amp; Study Lab stats <small style="color:var(--text-soft);">(${sessCnt} sessions)</small></span>
+            <input type="checkbox" id="rstSessions" ${(sessCnt || labHas) ? "checked" : ""} />
           </label>
         </div>
         <div class="why-box correct" style="font-size:12px;margin-bottom:14px;">
@@ -4184,27 +5699,36 @@ function openResetProgressModal() {
           Custom questions, attached Spotter images, theme colors, exam countdowns, and personal notes are NOT deleted.
         </div>
         <div style="display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
-          <button class="btn btn-danger" onclick="confirmResetProgress()">Confirm Reset</button>
+          <button type="button" class="btn btn-outline" onclick="closeModal()">Cancel</button>
+          <button type="button" class="btn btn-danger" onclick="confirmResetProgress()">Confirm Reset</button>
         </div>
       </div>
-    </div>
-  `;
+    </div>`;
 }
-
 function confirmResetProgress() {
   const doProg = !!document.getElementById("rstProgress")?.checked;
   const doFlag = !!document.getElementById("rstFlagged")?.checked;
   const doSum = !!document.getElementById("rstSummaries")?.checked;
   const doSess = !!document.getElementById("rstSessions")?.checked;
-  if (!doProg && !doFlag && !doSum && !doSess) {
-    toast("Select at least one item to reset.");
-    return;
+  if (!doProg && !doFlag && !doSum && !doSess) { toast("Select at least one item to reset."); return; }
+  if (doProg) {
+    state.progress = {};
+    stopTimer();
+    activeSession = null;
+    document.body.classList.remove("focus-mode");
   }
-  if (doProg) { state.progress = {}; activeSession = null; }
-  if (doFlag) { state.flagged = {}; }
-  if (doSum) { state.studiedSummaries = {}; }
-  if (doSess) { state.sessions = []; state.pomoCount = 0; state.matchBest = {}; state.drillBest = 0; }
+  if (doFlag) state.flagged = {};
+  if (doSum) state.studiedSummaries = {};
+  if (doSess) {
+    state.sessions = [];
+    state.pomoCount = 0;
+    state.matchBest = {};
+    state.drillBest = 0;
+    state.streak = 0;
+    state.lastStudyDate = "";
+    state.dailyCount = 0;
+    state.dailyDate = "";
+  }
   saveState();
   closeModal();
   toast("Selected study progress reset.");
@@ -4213,6 +5737,11 @@ function confirmResetProgress() {
 
 /* ==================== KEYBOARD SHORTCUTS ==================== */
 document.addEventListener("keydown", e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+    e.preventDefault();
+    openGlobalSearch();
+    return;
+  }
   const modalRoot = document.getElementById("modalRoot");
   if (modalRoot && modalRoot.innerHTML.trim()) {
     if (e.key === "Escape") closeModal();
@@ -4223,6 +5752,13 @@ document.addEventListener("keydown", e => {
   if (tag === "textarea" || tag === "input" || tag === "select") return;
   const q = activeSession.questions[activeSession.index];
   const k = e.key.toLowerCase();
+  if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); return; }
+  if (e.key === "ArrowRight") { e.preventDefault(); if (activeSession.index < activeSession.questions.length - 1) step(1); return; }
+  if (e.key === " " && isRecallQuestion(q) && activeSession.mode === "tutor") {
+    e.preventDefault();
+    revealSap(activeSession.index);
+    return;
+  }
   if (k === "f") { toggleFlag(q.id); return; }
   if (k === "enter") {
     if (activeSession.index === activeSession.questions.length - 1) confirmFinish();
@@ -4230,8 +5766,8 @@ document.addEventListener("keydown", e => {
     return;
   }
   if (!isRecallQuestion(q) && Array.isArray(q.options)) {
-    const idx = ["a","b","c","d","e"].indexOf(k);
-    const num = ["1","2","3","4","5"].indexOf(k);
+    const idx = ["a", "b", "c", "d", "e"].indexOf(k);
+    const num = ["1", "2", "3", "4", "5"].indexOf(k);
     const pick = idx >= 0 ? idx : num;
     if (pick >= 0 && pick < q.options.length) pickOption(activeSession.index, pick);
   }
