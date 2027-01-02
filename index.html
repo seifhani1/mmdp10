@@ -1413,8 +1413,22 @@ function navigate(view, opts) {
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 
+let _lastRenderedView = null;
+
 function render() {
   const main = document.getElementById("main");
+  const sameView = _lastRenderedView === currentView;
+  const savedWinX = window.scrollX;
+  const savedWinY = window.scrollY;
+  const savedScrolls = {};
+
+  if (sameView && main) {
+    main.querySelectorAll("[data-scroll-key], .img-mgr-list").forEach((el, idx) => {
+      const key = el.dataset.scrollKey || ("img-mgr-" + idx);
+      savedScrolls[key] = { top: el.scrollTop, left: el.scrollLeft };
+    });
+  }
+
   if (currentView === "dashboard") main.innerHTML = renderDashboard();
   else if (currentView === "builder") { main.innerHTML = renderBuilder(); syncBuilderCheckboxes(); }
   else if (currentView === "arena") main.innerHTML = renderArena();
@@ -1422,6 +1436,22 @@ function render() {
   else if (currentView === "summaries") main.innerHTML = renderSummaries();
   else if (currentView === "lab") main.innerHTML = renderLab();
   else if (currentView === "settings") main.innerHTML = renderSettings();
+
+  if (sameView && main) {
+    main.querySelectorAll("[data-scroll-key], .img-mgr-list").forEach((el, idx) => {
+      const key = el.dataset.scrollKey || ("img-mgr-" + idx);
+      const pos = savedScrolls[key];
+      if (pos) {
+        el.scrollTop = pos.top;
+        el.scrollLeft = pos.left;
+      }
+    });
+    if (window.scrollX !== savedWinX || window.scrollY !== savedWinY) {
+      window.scrollTo(savedWinX, savedWinY);
+    }
+  }
+
+  _lastRenderedView = currentView;
   updateSidebarStats();
 }
 
@@ -1625,12 +1655,23 @@ function confirmStartModeModal() {
   pendingLaunch = { title: "", count: 0, questions: null };
   closeModal();
   if (Array.isArray(customQs)) {
+    const prepared = customQs.map(q => {
+      const copy = JSON.parse(JSON.stringify(q));
+      if (builder.shuffleOpt && (copy.type === "MCQ" || copy.type === "Spotter") && Array.isArray(copy.options) && copy.options.length > 0) {
+        const idxs = shuffle(copy.options.map((_, i) => i));
+        copy.options = idxs.map(i => q.options[i]);
+        copy.optionNotes = Array.isArray(q.optionNotes) ? idxs.map(i => q.optionNotes[i]) : copy.options.map((_, i) => i === idxs.indexOf(q.answer) ? "Correct." : "Incorrect.");
+        copy.answer = idxs.indexOf(q.answer);
+        if (Array.isArray(q.multiCorrect)) copy.multiCorrect = q.multiCorrect.map(i => idxs.indexOf(i));
+      }
+      return copy;
+    });
     activeSession = {
       mode: builder.mode,
       timed: builder.mode === "exam" && builder.timed,
-      totalSeconds: Math.max(30, Math.round(customQs.length * (builder.minutesPerQ || 1) * 60)),
+      totalSeconds: Math.max(30, Math.round(prepared.length * (builder.minutesPerQ || 1) * 60)),
       elapsedSeconds: 0,
-      questions: JSON.parse(JSON.stringify(customQs)),
+      questions: prepared,
       index: 0,
       answers: {},
       struck: {},
@@ -1902,7 +1943,6 @@ function renderBuilder() {
   const pool = getFilteredPool();
   const maxC = pool.length;
   const effCount = maxC === 0 ? 0 : Math.min(Math.max(1, builder.count), maxC);
-  builder.count = effCount || 20;
 
   const allSrcNames = getAllSourceNames(g);
   const selSrcs = getSelectedSources(allSrcNames);
@@ -2008,7 +2048,7 @@ function renderBuilder() {
                 </label>
                 <span class="badge badge-neutral">${examSelCount}/${examSrcNames.length}</span>
               </div>
-              <div class="src-check-list">${g.exams.map(renderSrcCheck).join("")}</div>
+              <div class="src-check-list" data-scroll-key="builder-exams">${g.exams.map(renderSrcCheck).join("")}</div>
             </div>
             <div class="src-box">
               <div class="src-box-head">
@@ -2018,7 +2058,7 @@ function renderBuilder() {
                 </label>
                 <span class="badge badge-neutral">${sumSelCount}/${sumSrcNames.length}</span>
               </div>
-              <div class="src-check-list">${g.summaries.map(renderSrcCheck).join("")}</div>
+              <div class="src-check-list" data-scroll-key="builder-summaries">${g.summaries.map(renderSrcCheck).join("")}</div>
             </div>
           </div>
         </div>
@@ -2700,7 +2740,7 @@ function renderSummaries() {
     </div>
 
     <div class="sum-layout">
-      <div class="sum-list">
+      <div class="sum-list" data-scroll-key="summaries-list">
         ${filtered.map(s => {
           const done = !!state.studiedSummaries[s.id];
           return `
@@ -2723,7 +2763,7 @@ function onSummarySearch(val, pos) {
   summaryFilter.search = val;
   render();
   const el = document.getElementById("sumSearchInput");
-  if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch(e){} }
+  if (el) { el.focus({ preventScroll: true }); try { el.setSelectionRange(pos, pos); } catch(e){} }
 }
 function toggleSummaryStudied(id) {
   if (state.studiedSummaries[id]) delete state.studiedSummaries[id];
@@ -4738,7 +4778,7 @@ function runGlobalSearch(raw) {
   if (sumHits.length) {
     out += `<div class="builder-label" style="margin-top:4px;"><span>Summaries (${sumHits.length})</span></div><div style="display:flex;flex-direction:column;gap:5px;margin-bottom:12px;">`;
     out += sumHits.slice(0, 8).map(h => `
-      <button class="sum-item" onclick="closeModal();selectedSummaryId='${esc(h.s.id)}';navigate('summaries');${h.secIdx >= 0 ? `setTimeout(()=>scrollToSec('${esc(h.s.id)}',${h.secIdx}),60);` : ""}">
+      <button class="sum-item" onclick="closeModal();selectedSummaryId='${esc(h.s.id)}';navigate('summaries');${h.secIdx >= 0 ? `setTimeout(()=>{if(currentView==='summaries')scrollToSec('${esc(h.s.id)}',${h.secIdx});},60);` : ""}">
         <strong>${esc(h.s.title)}</strong>
         <span style="font-size:11.5px;color:var(--text-soft);">${esc(h.s.subject)}${h.secTitle ? " &bull; Section: " + esc(h.secTitle) : ""}</span>
       </button>`).join("");
@@ -5750,6 +5790,7 @@ document.addEventListener("keydown", e => {
   if (currentView !== "arena" || !activeSession) return;
   const tag = (e.target.tagName || "").toLowerCase();
   if (tag === "textarea" || tag === "input" || tag === "select") return;
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
   const q = activeSession.questions[activeSession.index];
   const k = e.key.toLowerCase();
   if (e.key === "ArrowLeft") { e.preventDefault(); step(-1); return; }
@@ -5760,7 +5801,7 @@ document.addEventListener("keydown", e => {
     return;
   }
   if (k === "f") { toggleFlag(q.id); return; }
-  if (k === "enter") {
+  if (k === "enter" && tag !== "button" && tag !== "a") {
     if (activeSession.index === activeSession.questions.length - 1) confirmFinish();
     else step(1);
     return;
